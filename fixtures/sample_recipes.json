@@ -1,0 +1,754 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "password": "!",
+      "is_superuser": false,
+      "username": "sample_cook",
+      "first_name": "",
+      "last_name": "",
+      "email": "cook@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "password": "!",
+      "is_superuser": false,
+      "username": "sample_chef",
+      "first_name": "",
+      "last_name": "",
+      "email": "chef@example.com",
+      "is_staff": false,
+      "is_active": true,
+      "date_joined": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 1,
+    "fields": {
+      "title": "Dal Bhat Tarkari",
+      "slug": "dal-bhat-tarkari",
+      "description": "The everyday Nepali meal of lentil soup, rice and seasonal vegetable curry.",
+      "image": "",
+      "video": "",
+      "cooking_time": 60,
+      "location": "terai",
+      "season": "all_year",
+      "author": 1,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 812,
+      "created_at": "2026-01-02T10:00:00Z",
+      "updated_at": "2026-01-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 1,
+    "fields": {
+      "recipe": 1,
+      "name": "Rice",
+      "quantity": "2 cups"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 2,
+    "fields": {
+      "recipe": 1,
+      "name": "Lentils (masoor dal)",
+      "quantity": "1 cup"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 3,
+    "fields": {
+      "recipe": 1,
+      "name": "Mixed vegetables",
+      "quantity": "300 g"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 1,
+    "fields": {
+      "recipe": 1,
+      "step_number": 1,
+      "instruction": "Boil the lentils with turmeric and salt until soft."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 2,
+    "fields": {
+      "recipe": 1,
+      "step_number": 2,
+      "instruction": "Fry cumin and garlic in oil and pour over the dal."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 3,
+    "fields": {
+      "recipe": 1,
+      "step_number": 3,
+      "instruction": "Cook the vegetables with spices and serve with steamed rice."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 2,
+    "fields": {
+      "title": "Chicken Momo",
+      "slug": "chicken-momo",
+      "description": "Steamed dumplings with a spiced chicken filling and tomato achar.",
+      "image": "",
+      "video": "",
+      "cooking_time": 90,
+      "location": "kathmandu_valley",
+      "season": "all_year",
+      "author": 1,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 1450,
+      "created_at": "2026-01-03T10:00:00Z",
+      "updated_at": "2026-01-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 4,
+    "fields": {
+      "recipe": 2,
+      "name": "Minced chicken",
+      "quantity": "500 g"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 5,
+    "fields": {
+      "recipe": 2,
+      "name": "Flour",
+      "quantity": "2 cups"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 6,
+    "fields": {
+      "recipe": 2,
+      "name": "Onion",
+      "quantity": "1 large"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 4,
+    "fields": {
+      "recipe": 2,
+      "step_number": 1,
+      "instruction": "Knead the flour into a soft dough and rest it for 20 minutes."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 5,
+    "fields": {
+      "recipe": 2,
+      "step_number": 2,
+      "instruction": "Mix the chicken, onion and spices for the filling."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 6,
+    "fields": {
+      "recipe": 2,
+      "step_number": 3,
+      "instruction": "Fill, fold and steam the momos for 12 minutes."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 3,
+    "fields": {
+      "title": "Gundruk Soup",
+      "slug": "gundruk-soup",
+      "description": "A tangy fermented leafy green soup that warms cold hill evenings.",
+      "image": "",
+      "video": "",
+      "cooking_time": 30,
+      "location": "hills",
+      "season": "winter",
+      "author": 2,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 530,
+      "created_at": "2026-01-04T10:00:00Z",
+      "updated_at": "2026-01-04T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 7,
+    "fields": {
+      "recipe": 3,
+      "name": "Gundruk",
+      "quantity": "1 cup"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 8,
+    "fields": {
+      "recipe": 3,
+      "name": "Tomato",
+      "quantity": "2 medium"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 9,
+    "fields": {
+      "recipe": 3,
+      "name": "Garlic",
+      "quantity": "4 cloves"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 7,
+    "fields": {
+      "recipe": 3,
+      "step_number": 1,
+      "instruction": "Soak the gundruk in water for 10 minutes."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 8,
+    "fields": {
+      "recipe": 3,
+      "step_number": 2,
+      "instruction": "Saute the garlic and tomato with timur."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 9,
+    "fields": {
+      "recipe": 3,
+      "step_number": 3,
+      "instruction": "Add the gundruk and water, then simmer for 15 minutes."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 4,
+    "fields": {
+      "title": "Sel Roti",
+      "slug": "sel-roti",
+      "description": "A crisp, ring-shaped rice bread made for festivals.",
+      "image": "",
+      "video": "",
+      "cooking_time": 45,
+      "location": "kathmandu_valley",
+      "season": "autumn",
+      "author": 2,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 960,
+      "created_at": "2026-01-05T10:00:00Z",
+      "updated_at": "2026-01-05T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 10,
+    "fields": {
+      "recipe": 4,
+      "name": "Rice flour",
+      "quantity": "2 cups"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 11,
+    "fields": {
+      "recipe": 4,
+      "name": "Sugar",
+      "quantity": "1/2 cup"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 12,
+    "fields": {
+      "recipe": 4,
+      "name": "Ghee",
+      "quantity": "2 tbsp"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 10,
+    "fields": {
+      "recipe": 4,
+      "step_number": 1,
+      "instruction": "Mix the flour, sugar and ghee into a smooth batter."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 11,
+    "fields": {
+      "recipe": 4,
+      "step_number": 2,
+      "instruction": "Rest the batter for 30 minutes."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 12,
+    "fields": {
+      "recipe": 4,
+      "step_number": 3,
+      "instruction": "Pour rings into hot oil and fry until golden."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 5,
+    "fields": {
+      "title": "Yomari",
+      "slug": "yomari",
+      "description": "A Newari steamed dumpling filled with sweet molasses and sesame.",
+      "image": "",
+      "video": "",
+      "cooking_time": 75,
+      "location": "kathmandu_valley",
+      "season": "winter",
+      "author": 1,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 720,
+      "created_at": "2026-01-06T10:00:00Z",
+      "updated_at": "2026-01-06T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 13,
+    "fields": {
+      "recipe": 5,
+      "name": "Rice flour",
+      "quantity": "2 cups"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 14,
+    "fields": {
+      "recipe": 5,
+      "name": "Chaku (molasses)",
+      "quantity": "1/2 cup"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 15,
+    "fields": {
+      "recipe": 5,
+      "name": "Sesame seeds",
+      "quantity": "2 tbsp"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 13,
+    "fields": {
+      "recipe": 5,
+      "step_number": 1,
+      "instruction": "Make a soft dough with the flour and hot water."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 14,
+    "fields": {
+      "recipe": 5,
+      "step_number": 2,
+      "instruction": "Shape small cones and fill them with chaku and sesame."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 15,
+    "fields": {
+      "recipe": 5,
+      "step_number": 3,
+      "instruction": "Steam for 20 minutes and serve warm."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 6,
+    "fields": {
+      "title": "Thukpa",
+      "slug": "thukpa",
+      "description": "A hearty Himalayan noodle soup with vegetables and broth.",
+      "image": "",
+      "video": "",
+      "cooking_time": 40,
+      "location": "mountains",
+      "season": "winter",
+      "author": 2,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 640,
+      "created_at": "2026-01-07T10:00:00Z",
+      "updated_at": "2026-01-07T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 16,
+    "fields": {
+      "recipe": 6,
+      "name": "Noodles",
+      "quantity": "200 g"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 17,
+    "fields": {
+      "recipe": 6,
+      "name": "Vegetable stock",
+      "quantity": "1 litre"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 18,
+    "fields": {
+      "recipe": 6,
+      "name": "Carrot and cabbage",
+      "quantity": "1 cup"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 16,
+    "fields": {
+      "recipe": 6,
+      "step_number": 1,
+      "instruction": "Boil the stock with ginger, garlic and chilli."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 17,
+    "fields": {
+      "recipe": 6,
+      "step_number": 2,
+      "instruction": "Add the vegetables and cook until tender."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 18,
+    "fields": {
+      "recipe": 6,
+      "step_number": 3,
+      "instruction": "Add the noodles and cook for 5 minutes."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 7,
+    "fields": {
+      "title": "Aloo Achar",
+      "slug": "aloo-achar",
+      "description": "A cold potato salad with sesame, lemon and chilli.",
+      "image": "",
+      "video": "",
+      "cooking_time": 25,
+      "location": "terai",
+      "season": "summer",
+      "author": 1,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 410,
+      "created_at": "2026-01-08T10:00:00Z",
+      "updated_at": "2026-01-08T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 19,
+    "fields": {
+      "recipe": 7,
+      "name": "Boiled potatoes",
+      "quantity": "4 medium"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 20,
+    "fields": {
+      "recipe": 7,
+      "name": "Sesame seeds",
+      "quantity": "2 tbsp"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 21,
+    "fields": {
+      "recipe": 7,
+      "name": "Lemon juice",
+      "quantity": "2 tbsp"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 19,
+    "fields": {
+      "recipe": 7,
+      "step_number": 1,
+      "instruction": "Dry-roast the sesame seeds and grind them."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 20,
+    "fields": {
+      "recipe": 7,
+      "step_number": 2,
+      "instruction": "Cube the boiled potatoes."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 21,
+    "fields": {
+      "recipe": 7,
+      "step_number": 3,
+      "instruction": "Toss everything with chilli, salt and lemon juice."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 8,
+    "fields": {
+      "title": "Pasta Primavera",
+      "slug": "pasta-primavera",
+      "description": "A light pasta with fresh spring vegetables.",
+      "image": "",
+      "video": "",
+      "cooking_time": 35,
+      "location": "international",
+      "season": "spring",
+      "author": 1,
+      "status": "approved",
+      "rejection_reason": "",
+      "view_count": 300,
+      "created_at": "2026-01-09T10:00:00Z",
+      "updated_at": "2026-01-09T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 22,
+    "fields": {
+      "recipe": 8,
+      "name": "Pasta",
+      "quantity": "250 g"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 23,
+    "fields": {
+      "recipe": 8,
+      "name": "Mixed vegetables",
+      "quantity": "2 cups"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 24,
+    "fields": {
+      "recipe": 8,
+      "name": "Olive oil",
+      "quantity": "3 tbsp"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 22,
+    "fields": {
+      "recipe": 8,
+      "step_number": 1,
+      "instruction": "Boil the pasta until al dente."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 23,
+    "fields": {
+      "recipe": 8,
+      "step_number": 2,
+      "instruction": "Saute the vegetables in olive oil."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 24,
+    "fields": {
+      "recipe": 8,
+      "step_number": 3,
+      "instruction": "Toss the pasta with the vegetables and serve."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 9,
+    "fields": {
+      "title": "Corn Bhatmas Sadeko",
+      "slug": "corn-bhatmas-sadeko",
+      "description": "A crunchy roasted corn and soybean snack for rainy days.",
+      "image": "",
+      "video": "",
+      "cooking_time": 20,
+      "location": "hills",
+      "season": "monsoon",
+      "author": 2,
+      "status": "pending",
+      "rejection_reason": "",
+      "view_count": 0,
+      "created_at": "2026-01-10T10:00:00Z",
+      "updated_at": "2026-01-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 25,
+    "fields": {
+      "recipe": 9,
+      "name": "Roasted corn",
+      "quantity": "1 cup"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 26,
+    "fields": {
+      "recipe": 9,
+      "name": "Roasted soybeans",
+      "quantity": "1 cup"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 27,
+    "fields": {
+      "recipe": 9,
+      "name": "Green chilli",
+      "quantity": "2"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 25,
+    "fields": {
+      "recipe": 9,
+      "step_number": 1,
+      "instruction": "Roast the corn and soybeans."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 26,
+    "fields": {
+      "recipe": 9,
+      "step_number": 2,
+      "instruction": "Mix with chopped onion, chilli and lemon juice."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 27,
+    "fields": {
+      "recipe": 9,
+      "step_number": 3,
+      "instruction": "Serve warm."
+    }
+  },
+  {
+    "model": "recipes.recipe",
+    "pk": 10,
+    "fields": {
+      "title": "Noodle Snack Cake",
+      "slug": "noodle-snack-cake",
+      "description": "Crushed instant noodles pressed into a quick snack.",
+      "image": "",
+      "video": "",
+      "cooking_time": 15,
+      "location": "international",
+      "season": "summer",
+      "author": 1,
+      "status": "rejected",
+      "rejection_reason": "Instructions are incomplete and ingredient quantities are missing. Please add details and resubmit.",
+      "view_count": 5,
+      "created_at": "2026-01-11T10:00:00Z",
+      "updated_at": "2026-01-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 28,
+    "fields": {
+      "recipe": 10,
+      "name": "Instant noodles",
+      "quantity": "2 packs"
+    }
+  },
+  {
+    "model": "recipes.recipeingredient",
+    "pk": 29,
+    "fields": {
+      "recipe": 10,
+      "name": "Egg",
+      "quantity": "1"
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 28,
+    "fields": {
+      "recipe": 10,
+      "step_number": 1,
+      "instruction": "Crush the noodles."
+    }
+  },
+  {
+    "model": "recipes.recipestep",
+    "pk": 29,
+    "fields": {
+      "recipe": 10,
+      "step_number": 2,
+      "instruction": "Cook them."
+    }
+  }
+]
