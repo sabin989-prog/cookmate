@@ -1,10 +1,12 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect, render
 
-from .forms import RegistrationForm
+from .forms import LoginForm, RegistrationForm
+from .models import UserProfile
 
 
 def register(request):
@@ -29,4 +31,12 @@ class CookMateLoginView(LoginView):
     """Django's login view with our template. Supports the ?next= parameter."""
 
     template_name = "accounts/login.html"
+    authentication_form = LoginForm
     redirect_authenticated_user = True
+
+
+@login_required
+def profile(request):
+    """Show the logged-in user's profile (editing comes in Week 2)."""
+    user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    return render(request, "accounts/profile.html", {"profile": user_profile})
