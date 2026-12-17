@@ -6,9 +6,14 @@ from django.urls import path
 
 from .views import home_placeholder
 
+from django.urls import include, path
+
+
+
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", home_placeholder, name="home"),  # replaced by the discovery homepage
+    path("", home_placeholder, name="home"),
+    path("recipes/", include("recipes.urls")),  # replaced by the discovery homepage
 ]
 
 if settings.DEBUG:

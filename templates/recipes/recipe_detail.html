@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}{{ recipe.title }}{% endblock %}
+
+{% block content %}
+<article class="recipe-detail">
+  <h1>{{ recipe.title }}</h1>
+
+  {% if recipe.status != "approved" %}
+    <p class="status-badge status-{{ recipe.status }}">{{ recipe.get_status_display }}</p>
+    {% if recipe.status == "rejected" and recipe.rejection_reason %}
+      <p>Reason: {{ recipe.rejection_reason }}</p>
+    {% endif %}
+  {% endif %}
+
+  {% if recipe.image %}
+    <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+  {% endif %}
+
+  <p>
+    {{ recipe.cooking_time }} min &middot; {{ recipe.get_location_display }} &middot;
+    {{ recipe.get_season_display }} &middot; By {{ recipe.author.username }} &middot;
+    {{ recipe.view_count }} views
+  </p>
+
+  <p>{{ recipe.description }}</p>
+
+  <h2>Ingredients</h2>
+  <ul>
+    {% for ingredient in ingredients %}
+      <li>{{ ingredient.quantity }} {{ ingredient.name }}</li>
+    {% empty %}
+      <li>No ingredients listed.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Steps</h2>
+  <ol>
+    {% for step in steps %}
+      <li>{{ step.instruction }}</li>
+    {% empty %}
+      <li>No steps listed.</li>
+    {% endfor %}
+  </ol>
+
+  <p><a href="{% url 'recipes:list' %}">Back to recipes</a></p>
+</article>
+{% endblock %}
