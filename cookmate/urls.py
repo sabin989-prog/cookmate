@@ -2,17 +2,15 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-
 from .views import home_placeholder
-
-from django.urls import include, path
-
 
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", home_placeholder, name="home"),
+    path("accounts/", include("accounts.urls")),
     path("recipes/", include("recipes.urls")),  # replaced by the discovery homepage
+
 ]
 
 if settings.DEBUG:
