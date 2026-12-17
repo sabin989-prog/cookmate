@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{{ recipe.title }}{% endblock %}
 
@@ -15,6 +16,8 @@
 
   {% if recipe.image %}
     <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+  {% else %}
+    <img src="{% static 'images/recipe-placeholder.svg' %}" alt="No photo available for {{ recipe.title }}">
   {% endif %}
 
   <p>
