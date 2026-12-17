@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Recipes{% endblock %}
+
+{% block content %}
+<h1>Recipes</h1>
+
+{% if user.is_authenticated %}
+  <p><a href="{% url 'recipes:create' %}">Add a recipe</a></p>
+{% endif %}
+
+{% if recipes %}
+  <div class="recipe-grid">
+    {% for recipe in recipes %}
+      <article class="recipe-card">
+        {% if recipe.image %}
+          <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+        {% else %}
+          <img src="{% static 'images/recipe-placeholder.svg' %}" alt="No photo available for {{ recipe.title }}">
+        {% endif %}
+        <h2><a href="{% url 'recipes:detail' recipe.slug %}">{{ recipe.title }}</a></h2>
+        <p>{{ recipe.cooking_time }} min &middot; {{ recipe.get_location_display }} &middot; {{ recipe.get_season_display }}</p>
+        <p>By {{ recipe.author.username }}</p>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if recipes.has_other_pages %}
+    <nav aria-label="Pagination">
+      {% if recipes.has_previous %}
+        <a href="?page={{ recipes.previous_page_number }}">Previous</a>
+      {% endif %}
+      <span>Page {{ recipes.number }} of {{ recipes.paginator.num_pages }}</span>
+      {% if recipes.has_next %}
+        <a href="?page={{ recipes.next_page_number }}">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <p>No recipes yet.</p>
+{% endif %}
+{% endblock %}
