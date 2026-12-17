@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CookMate{% endblock %} | CookMate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav">
+      <a class="brand" href="/">CookMate</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu">Menu</button>
+      <nav id="nav-menu" class="nav-menu" aria-label="Main">
+        {# TODO Day 3: replace # with {% url %} tags once names match decisions.md #}
+        <a href="#">Recipes</a>
+        <a href="#">Chefs</a>
+        <a href="#">Premium</a>
+        {% if user.is_authenticated %}
+          <a href="#">Profile</a>
+        {% else %}
+          <a href="#">Log in</a>
+          <a class="btn btn-primary btn-sm" href="#">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="container messages" role="status">
+    {% for message in messages %}
+      <p class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main id="main" class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>&copy; CookMate. Recipes shared by home cooks and chefs.</p>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
