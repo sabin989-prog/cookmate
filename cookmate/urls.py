@@ -10,6 +10,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", home_placeholder, name="home"),
     path("recipes/", include("recipes.urls")),  # replaced by the discovery homepage
+    path("accounts/", include("accounts.urls")),
+
 ]
 
 if settings.DEBUG:
