@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Chefs{% endblock %}
+{% block content %}
+<h1>Chefs</h1>
+{% if chefs %}
+  <div class="recipe-grid">
+    {% for chef in chefs %}
+    <article class="chef-card">
+      <h2>{{ chef.user.get_full_name|default:chef.user.username }}</h2>
+      <span class="badge badge-chef">Chef</span>
+      <p>{{ chef.bio|truncatechars:120 }}</p>
+    </article>
+    {% endfor %}
+  </div>
+{% else %}
+  {% include "includes/empty_state.html" with title="No chefs yet" text="Approved chefs will be listed here." %}
+{% endif %}
+{% endblock %}

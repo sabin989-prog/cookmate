@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Saved recipes{% endblock %}
+{% block content %}
+<h1>Saved recipes</h1>
+{% if recipes %}
+  <div class="recipe-grid">
+    {% for recipe in recipes %}{% include "includes/recipe_card.html" %}{% endfor %}
+  </div>
+{% else %}
+  {% include "includes/empty_state.html" with title="Nothing saved yet" text="Save a recipe to find it here later." %}
+{% endif %}
+{% endblock %}
