@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}My uploads{% endblock %}
+{% block content %}
+<div class="section-head">
+  <h1>My uploads</h1>
+  <a class="btn btn-primary" href="{% url 'recipes:create' %}">Share a recipe</a>
+</div>
+{% if recipes %}
+  <ul class="upload-list">
+    {% for recipe in recipes %}
+    <li class="upload-item">
+      <a href="{% url 'recipes:detail' recipe.slug %}">{{ recipe.title }}</a>
+      <span class="badge badge-{{ recipe.status }}">{{ recipe.status|capfirst }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {% include "includes/empty_state.html" with title="No uploads yet" text="Recipes you share appear here with their review status." %}
+{% endif %}
+{% endblock %}

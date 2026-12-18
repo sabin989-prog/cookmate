@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Cook what's in season, wherever you are</h1>
+  <p>Browse recipes from home cooks and chefs, filtered by place and season.</p>
+</section>
+
+<section aria-labelledby="latest-heading">
+  <div class="section-head">
+    <h2 id="latest-heading">Latest recipes</h2>
+    <a href="{% url 'recipes:list' %}">See all recipes</a>
+  </div>
+  {% if recipes %}
+    <div class="recipe-grid">
+      {% for recipe in recipes %}
+        {% include "includes/recipe_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-state">No recipes yet. Check back soon.</p>
+  {% endif %}
+</section>
+{% endblock %}

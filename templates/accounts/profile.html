@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}My profile{% endblock %}
+
+{% block content %}
+<section class="profile-card">
+  {% if profile.profile_image %}
+    <img src="{{ profile.profile_image.url }}" alt="Profile picture of {{ user.username }}" class="avatar">
+  {% else %}
+    <div class="avatar avatar-placeholder" aria-hidden="true">{{ user.username|slice:":1"|upper }}</div>
+  {% endif %}
+
+  <h1>{{ user.username }}</h1>
+
+  <dl class="profile-details">
+    <dt>Email</dt>
+    <dd>{{ user.email|default:"Not set" }}</dd>
+    <dt>Bio</dt>
+    <dd>{{ profile.bio|default:"No bio yet." }}</dd>
+  </dl>
+
+  <form method="post" action="{% url 'accounts:logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn">Log out</button>
+  </form>
+</section>
+{% endblock %}
