@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.views import View
 
 from .models import UserProfile
+from .testing import TEST_TEMPLATES
 from .permissions import (
     OwnerRequiredMixin,
     StaffRequiredMixin,
@@ -24,33 +25,15 @@ from .permissions import (
 
 User = get_user_model()
 
-# The real base.html belongs to Member 3. These tests use a tiny stand-in so
-# they pass whether or not it is on the branch. A separate test below checks
-# that the real file has the blocks our templates need.
-STUB_BASE = (
-    "<html><head><title>{% block title %}{% endblock %}</title></head><body>"
-    "{% for m in messages %}<p>{{ m }}</p>{% endfor %}"
-    "{% block content %}{% endblock %}</body></html>"
-)
+def home_url():
+    """Where registration and login send the user (LOGIN_REDIRECT_URL in settings)."""
+    return reverse(settings.LOGIN_REDIRECT_URL)
 
-TEST_TEMPLATES = [
-    {
-        "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [settings.BASE_DIR / "templates"],
-        "OPTIONS": {
-            "context_processors": [
-                "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
-                "django.contrib.messages.context_processors.messages",
-            ],
-            "loaders": [
-                ("django.template.loaders.locmem.Loader", {"base.html": STUB_BASE}),
-                "django.template.loaders.filesystem.Loader",
-                "django.template.loaders.app_directories.Loader",
-            ],
-        },
-    }
-]
+
+def after_logout_url():
+    """Where logout sends the user (LOGOUT_REDIRECT_URL in settings)."""
+    return reverse(settings.LOGOUT_REDIRECT_URL)
+
 
 PASSWORD = "Str0ng-pass-123"
 GOOD = {
@@ -72,7 +55,7 @@ class RegistrationTests(PageTestCase):
 
     def test_register_creates_user_and_profile_and_logs_in(self):
         response = self.client.post(reverse("accounts:register"), GOOD)
-        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        self.assertRedirects(response, home_url(), fetch_redirect_response=False)
         user = User.objects.get(username="sita")
         self.assertEqual(user.email, "sita@example.com")
         self.assertTrue(UserProfile.objects.filter(user=user).exists())
@@ -103,7 +86,7 @@ class RegistrationTests(PageTestCase):
     def test_logged_in_user_is_redirected_away(self):
         self.client.post(reverse("accounts:register"), GOOD)
         response = self.client.get(reverse("accounts:register"))
-        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        self.assertRedirects(response, home_url(), fetch_redirect_response=False)
 
 
 class LoginLogoutTests(PageTestCase):
@@ -115,7 +98,7 @@ class LoginLogoutTests(PageTestCase):
 
     def test_login_works(self):
         response = self.client.post(reverse("accounts:login"), {"username": "sita", "password": PASSWORD})
-        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        self.assertRedirects(response, home_url(), fetch_redirect_response=False)
         self.assertIn("_auth_user_id", self.client.session)
 
     def test_login_respects_next(self):
@@ -130,7 +113,7 @@ class LoginLogoutTests(PageTestCase):
             reverse("accounts:login"),
             {"username": "sita", "password": PASSWORD, "next": "https://evil.example.com/"},
         )
-        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        self.assertRedirects(response, home_url(), fetch_redirect_response=False)
 
     def test_wrong_password_message(self):
         response = self.client.post(reverse("accounts:login"), {"username": "sita", "password": "wrong"})
@@ -140,7 +123,7 @@ class LoginLogoutTests(PageTestCase):
     def test_logout_post_logs_out_and_redirects_home(self):
         self.client.force_login(self.user)
         response = self.client.post(reverse("accounts:logout"))
-        self.assertRedirects(response, reverse("home"), fetch_redirect_response=False)
+        self.assertRedirects(response, after_logout_url(), fetch_redirect_response=False)
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_logout_get_is_not_allowed(self):
@@ -166,6 +149,21 @@ class ProfilePageTests(PageTestCase):
         self.assertContains(response, "sita")
         self.assertContains(response, "sita@example.com")
         self.assertContains(response, "I love cooking dal bhat.")
+
+    def test_profile_shows_initial_when_no_picture(self):
+        user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
+        self.client.force_login(user)
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertContains(response, "avatar-placeholder")
+
+    def test_profile_shows_picture_when_set(self):
+        user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
+        user.profile.profile_image = "profiles/sita.jpg"
+        user.profile.save()
+        self.client.force_login(user)
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertContains(response, "profiles/sita.jpg")
+        self.assertNotContains(response, "avatar-placeholder")
 
     def test_profile_page_works_for_user_without_profile_record(self):
         user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
@@ -294,3 +292,30 @@ class BaseTemplateContractTests(SimpleTestCase):
         text = BASE_HTML.read_text(encoding="utf-8")
         for block in ("title", "content"):
             self.assertRegex(text, r"{%\s*block\s+" + block + r"\s*%}", f"base.html needs a '{block}' block")
+
+
+# --- UserProfile model -----------------------------------------------------------
+
+class UserProfileModelTests(TestCase):
+    def test_str(self):
+        user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
+        self.assertEqual(str(user.profile), "Profile of sita")
+
+    def test_every_new_user_gets_exactly_one_profile(self):
+        user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
+        user.save()  # saving again must not create a second profile
+        self.assertEqual(UserProfile.objects.filter(user=user).count(), 1)
+
+    def test_superuser_gets_a_profile(self):
+        admin = User.objects.create_superuser("root", "r@example.com", PASSWORD)
+        self.assertTrue(UserProfile.objects.filter(user=admin).exists())
+
+    def test_deleting_a_user_deletes_the_profile(self):
+        user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
+        user.delete()
+        self.assertEqual(UserProfile.objects.count(), 0)
+
+    def test_optional_fields_can_stay_empty(self):
+        user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
+        self.assertFalse(user.profile.profile_image)
+        self.assertEqual(user.profile.bio, "")
