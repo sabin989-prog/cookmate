@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Add a recipe{% endblock %}
+
+{% block content %}
+<h1>Add a recipe</h1>
+<p>New recipes are reviewed by an admin before they appear on the site.</p>
+
+<form method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+    <div role="alert">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  {% for field in form %}
+    <div class="form-field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {% for error in field.errors %}
+        <p class="field-error" role="alert">{{ error }}</p>
+      {% endfor %}
+    </div>
+  {% endfor %}
+
+  <p><small>Image: JPG, PNG or WebP, maximum 2 MB.</small></p>
+  <button type="submit">Submit recipe</button>
+  <a href="{% url 'recipes:list' %}">Cancel</a>
+</form>
+{% endblock %}

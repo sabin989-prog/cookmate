@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<h1>Search recipes</h1>
+{% include "includes/search_bar.html" %}
+{% if query %}<p class="result-count">Results for "{{ query }}"</p>{% endif %}
+{% if page_obj %}
+  <div class="recipe-grid">
+    {% for recipe in page_obj %}{% include "includes/recipe_card.html" %}{% endfor %}
+  </div>
+  {% include "includes/pagination.html" %}
+{% else %}
+  {% include "includes/empty_state.html" with title="No matches" text="Check the spelling or try an ingredient instead." %}
+{% endif %}
+{% endblock %}
