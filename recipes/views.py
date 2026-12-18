@@ -1,12 +1,14 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required  # swap for Member 1's helper (see note)
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import F
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.permissions import is_owner, login_required
+
 from .choices import STATUS_APPROVED, STATUS_PENDING
-from .forms import RecipeForm
+from .forms import IngredientFormSet, RecipeForm, StepFormSet
 from .models import Recipe
 
 RECIPES_PER_PAGE = 12
@@ -24,8 +26,8 @@ def recipe_detail(request, slug):
     """Pending/rejected recipes are visible only to the owner and staff."""
     recipe = get_object_or_404(Recipe.objects.select_related("author"), slug=slug)
 
-    is_owner = request.user.is_authenticated and recipe.author_id == request.user.id
-    if recipe.status != STATUS_APPROVED and not (is_owner or request.user.is_staff):
+    user_is_owner = is_owner(request.user, recipe)
+    if recipe.status != STATUS_APPROVED and not (user_is_owner or request.user.is_staff):
         raise Http404("Recipe not found")
 
     # Atomic increment, then reload so the page shows the new count.
@@ -36,7 +38,7 @@ def recipe_detail(request, slug):
         "recipe": recipe,
         "ingredients": recipe.ingredients.all(),
         "steps": recipe.steps.all(),
-        "is_owner": is_owner,
+        "is_owner": user_is_owner,
         "is_saved": False,  # SavedRecipe arrives in Week 2; placeholder keeps the key stable.
     }
     return render(request, "recipes/recipe_detail.html", context)
@@ -44,16 +46,44 @@ def recipe_detail(request, slug):
 
 @login_required
 def recipe_create(request):
-    """Logged-in users create a recipe. Author and status are set here, never from the form."""
+    """Logged-in users create a recipe with ingredients and steps.
+
+    Author and status are set here, never from the form. Steps are numbered
+    1, 2, 3 in the order the rows were submitted.
+    """
     if request.method == "POST":
         form = RecipeForm(request.POST, request.FILES)
-        if form.is_valid():
-            recipe = form.save(commit=False)
-            recipe.author = request.user
-            recipe.status = STATUS_PENDING
-            recipe.save()
+        ingredient_formset = IngredientFormSet(request.POST, prefix="ingredients")
+        step_formset = StepFormSet(request.POST, prefix="steps")
+
+        # Validate all three so every error is shown at once.
+        valid = all([form.is_valid(), ingredient_formset.is_valid(), step_formset.is_valid()])
+        if valid:
+            with transaction.atomic():
+                recipe = form.save(commit=False)
+                recipe.author = request.user
+                recipe.status = STATUS_PENDING
+                recipe.save()
+
+                ingredient_formset.instance = recipe
+                ingredient_formset.save()
+
+                step_formset.instance = recipe
+                for number, step in enumerate(step_formset.save(commit=False), start=1):
+                    step.recipe = recipe
+                    step.step_number = number
+                    step.save()
+
             messages.success(request, "Recipe submitted. It will appear after admin approval.")
             return redirect("recipes:detail", slug=recipe.slug)
     else:
         form = RecipeForm()
-    return render(request, "recipes/recipe_form.html", {"form": form})
+        ingredient_formset = IngredientFormSet(prefix="ingredients")
+        step_formset = StepFormSet(prefix="steps")
+
+    context = {
+        "form": form,
+        "ingredient_formset": ingredient_formset,
+        "step_formset": step_formset,
+    }
+    return render(request, "recipes/recipe_form.html", context)

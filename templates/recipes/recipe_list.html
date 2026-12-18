@@ -6,10 +6,6 @@
 {% block content %}
 <h1>Recipes</h1>
 
-{% if user.is_authenticated %}
-  <p><a href="{% url 'recipes:create' %}">Add a recipe</a></p>
-{% endif %}
-
 {% if recipes %}
   <div class="recipe-grid">
     {% for recipe in recipes %}
