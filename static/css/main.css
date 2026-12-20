@@ -110,3 +110,14 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 .chef-card, .plan-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
 .plan-card { max-width: 420px; }
 .plan-price { font: 700 1.5rem var(--font-head); }
+
+.badge-premium { color: #7a5600; border-color: var(--accent); background: #fff6df; }
+.nav-profile { display: inline-flex; align-items: center; gap: .4rem; }
+.avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.avatar-default { display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: #fff; font-weight: 600; font-size: .85rem; }
+
+.recipe-detail { max-width: 760px; }
+.recipe-meta { color: var(--muted); }
+.recipe-hero, .recipe-video { width: 100%; border-radius: var(--radius); margin: 1rem 0; }
+.ingredient-list, .step-list { padding-left: 1.25rem; }
+.step-list li, .ingredient-list li { margin-bottom: .4rem; }
