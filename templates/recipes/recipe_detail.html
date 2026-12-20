@@ -10,35 +10,48 @@
   {% if recipe.status != "approved" %}
     <p class="status-badge status-{{ recipe.status }}">{{ recipe.get_status_display }}</p>
     {% if recipe.status == "rejected" and recipe.rejection_reason %}
-      <p>Reason: {{ recipe.rejection_reason }}</p>
+      <p class="rejection-reason">Reason: {{ recipe.rejection_reason }}</p>
     {% endif %}
   {% endif %}
 
   {% if recipe.image %}
-    <img src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
+    <img class="recipe-hero" src="{{ recipe.image.url }}" alt="{{ recipe.title }}">
   {% else %}
-    <img src="{% static 'images/recipe-placeholder.svg' %}" alt="No photo available for {{ recipe.title }}">
+    <img class="recipe-hero" src="{% static 'images/recipe-placeholder.svg' %}" alt="No photo available for {{ recipe.title }}">
   {% endif %}
 
-  <p>
+  <p class="recipe-meta">
     {{ recipe.cooking_time }} min &middot; {{ recipe.get_location_display }} &middot;
     {{ recipe.get_season_display }} &middot; By {{ recipe.author.username }} &middot;
     {{ recipe.view_count }} views
   </p>
 
+  {% if recipe.video %}
+    {% if can_watch_video %}
+      <video class="recipe-video" controls preload="metadata">
+        <source src="{{ recipe.video.url }}">
+        Your browser can't play this video.
+      </video>
+    {% else %}
+      <p class="alert alert-info">
+        This recipe has a video. <a href="{% url 'payments:upgrade' %}">Go premium</a> to watch it.
+      </p>
+    {% endif %}
+  {% endif %}
+
   <p>{{ recipe.description }}</p>
 
   <h2>Ingredients</h2>
-  <ul>
+  <ul class="ingredient-list">
     {% for ingredient in ingredients %}
-      <li>{{ ingredient.quantity }} {{ ingredient.name }}</li>
+      <li><strong>{{ ingredient.quantity }}</strong> {{ ingredient.name }}</li>
     {% empty %}
       <li>No ingredients listed.</li>
     {% endfor %}
   </ul>
 
   <h2>Steps</h2>
-  <ol>
+  <ol class="step-list">
     {% for step in steps %}
       <li>{{ step.instruction }}</li>
     {% empty %}

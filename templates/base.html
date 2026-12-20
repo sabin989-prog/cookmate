@@ -22,17 +22,30 @@
         <a href="{% url 'recipes:list' %}">Recipes</a>
         <a href="{% url 'discovery:search' %}">Search</a>
         <a href="{% url 'chefs:list' %}">Chefs</a>
-        <a href="{% url 'payments:upgrade' %}">Premium</a>
         {% if user.is_authenticated %}
           <a href="{% url 'recipes:create' %}">Share a recipe</a>
           <a href="{% url 'discovery:saved' %}">Saved</a>
           <a href="{% url 'discovery:uploads' %}">My uploads</a>
-          <a href="{% url 'accounts:profile' %}">Profile</a>
+          {% if is_chef %}<a href="{% url 'chefs:list' %}">Chef area</a>{% endif %}
+          {% if is_premium %}
+            <span class="badge badge-premium">Premium</span>
+          {% else %}
+            <a href="{% url 'payments:upgrade' %}">Go premium</a>
+          {% endif %}
+          <a class="nav-profile" href="{% url 'accounts:profile' %}">
+            {% if user.userprofile.profile_image %}
+              <img class="avatar" src="{{ user.userprofile.profile_image.url }}" alt="">
+            {% else %}
+              <span class="avatar avatar-default" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
+            {% endif %}
+            <span>{{ user.username }}</span>
+          </a>
           <form class="inline-form" method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <button class="btn btn-secondary btn-sm" type="submit">Log out</button>
           </form>
         {% else %}
+          <a href="{% url 'payments:upgrade' %}">Premium</a>
           <a href="{% url 'accounts:login' %}">Log in</a>
           <a class="btn btn-primary btn-sm" href="{% url 'accounts:register' %}">Sign up</a>
         {% endif %}
