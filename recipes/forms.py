@@ -1,4 +1,5 @@
 from django import forms
+from django.core.files.uploadedfile import UploadedFile
 from django.forms import BaseInlineFormSet, inlineformset_factory
 
 from .models import Recipe, RecipeIngredient, RecipeStep
@@ -24,8 +25,8 @@ class RecipeForm(forms.ModelForm):
 
     def clean_image(self):
         image = self.cleaned_data.get("image")
-        if not image:
-            return image  # image is optional
+        if not image or not isinstance(image, UploadedFile):
+            return image  # no image, or the existing image was left unchanged on edit
 
         if image.size > MAX_IMAGE_SIZE:
             raise forms.ValidationError("Image is too large. The maximum size is 2 MB.")
