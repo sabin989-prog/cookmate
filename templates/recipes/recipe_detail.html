@@ -46,6 +46,13 @@
     {% endfor %}
   </ol>
 
+  {% if is_owner %}
+    <p>
+      <a class="btn btn-secondary btn-sm" href="{% url 'recipes:edit' recipe.slug %}">Edit recipe</a>
+      <a class="btn btn-secondary btn-sm" href="{% url 'recipes:delete' recipe.slug %}">Delete recipe</a>
+    </p>
+  {% endif %}
+
   <p><a href="{% url 'recipes:list' %}">Back to recipes</a></p>
 </article>
 {% endblock %}

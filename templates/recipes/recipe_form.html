@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Add a recipe{% endblock %}
+{% block title %}{{ page_title|default:"Add a recipe" }}{% endblock %}
 
 {% block content %}
-<h1>Add a recipe</h1>
-<p>New recipes are reviewed by an admin before they appear on the site.</p>
+<h1>{{ page_title|default:"Add a recipe" }}</h1>
+<p>{{ intro|default:"New recipes are reviewed by an admin before they appear on the site." }}</p>
 
 <form method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
@@ -56,8 +56,8 @@
     <button type="button" data-add="steps">Add step</button>
   </fieldset>
 
-  <button type="submit">Submit recipe</button>
-  <a href="{% url 'recipes:list' %}">Cancel</a>
+  <button type="submit">{{ submit_label|default:"Submit recipe" }}</button>
+  <a href="{% if cancel_url %}{{ cancel_url }}{% else %}{% url 'recipes:list' %}{% endif %}">Cancel</a>
 </form>
 {% endblock %}
 
