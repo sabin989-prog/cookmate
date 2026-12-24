@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Log in | CookMate{% endblock %}
+{% block title %}Log in{% endblock %}
 
 {% block content %}
 <section class="auth-card">
@@ -27,6 +27,7 @@
     <button type="submit" class="btn btn-primary">Log in</button>
   </form>
 
+  <p class="auth-switch"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
   <p class="auth-switch">New to CookMate? <a href="{% url 'accounts:register' %}">Create an account</a></p>
 </section>
 {% endblock %}

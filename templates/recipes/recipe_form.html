@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 
-{% block title %}Add a recipe{% endblock %}
+{% block title %}{{ page_title|default:"Add a recipe" }}{% endblock %}
 
 {% block content %}
-<h1>Add a recipe</h1>
-<p>New recipes are reviewed by an admin before they appear on the site.</p>
+<h1>{{ page_title|default:"Add a recipe" }}</h1>
+<p>{{ intro|default:"New recipes are reviewed by an admin before they appear on the site." }}</p>
 
 <form method="post" enctype="multipart/form-data" novalidate>
   {% csrf_token %}
@@ -23,9 +23,73 @@
       {% endfor %}
     </div>
   {% endfor %}
-
   <p><small>Image: JPG, PNG or WebP, maximum 2 MB.</small></p>
-  <button type="submit">Submit recipe</button>
-  <a href="{% url 'recipes:list' %}">Cancel</a>
+  {% if not can_upload_video %}
+    <p><small>Video upload is available to premium members and chefs.</small></p>
+  {% endif %}
+
+  <fieldset>
+    <legend>Ingredients</legend>
+    {{ ingredient_formset.management_form }}
+    {% for error in ingredient_formset.non_form_errors %}
+      <p class="field-error" role="alert">{{ error }}</p>
+    {% endfor %}
+    <div id="ingredients-rows">
+      {% for f in ingredient_formset %}{% include "recipes/_formset_row.html" %}{% endfor %}
+    </div>
+    <template id="ingredients-empty">
+      {% include "recipes/_formset_row.html" with f=ingredient_formset.empty_form %}
+    </template>
+    <button type="button" data-add="ingredients">Add ingredient</button>
+  </fieldset>
+
+  <fieldset>
+    <legend>Steps</legend>
+    <p><small>Steps are numbered in the order shown.</small></p>
+    {{ step_formset.management_form }}
+    {% for error in step_formset.non_form_errors %}
+      <p class="field-error" role="alert">{{ error }}</p>
+    {% endfor %}
+    <div id="steps-rows">
+      {% for f in step_formset %}{% include "recipes/_formset_row.html" %}{% endfor %}
+    </div>
+    <template id="steps-empty">
+      {% include "recipes/_formset_row.html" with f=step_formset.empty_form %}
+    </template>
+    <button type="button" data-add="steps">Add step</button>
+  </fieldset>
+
+  <button type="submit">{{ submit_label|default:"Submit recipe" }}</button>
+  <a href="{% if cancel_url %}{{ cancel_url }}{% else %}{% url 'recipes:list' %}{% endif %}">Cancel</a>
 </form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  function addRow(prefix) {
+    var container = document.getElementById(prefix + "-rows");
+    var total = document.getElementById("id_" + prefix + "-TOTAL_FORMS");
+    var template = document.getElementById(prefix + "-empty");
+    var index = parseInt(total.value, 10);
+    container.insertAdjacentHTML("beforeend", template.innerHTML.replace(/__prefix__/g, index));
+    total.value = index + 1;
+  }
+
+  document.addEventListener("click", function (event) {
+    var addButton = event.target.closest("[data-add]");
+    if (addButton) {
+      addRow(addButton.getAttribute("data-add"));
+      return;
+    }
+    var removeButton = event.target.closest("[data-remove]");
+    if (removeButton) {
+      var row = removeButton.closest("[data-row]");
+      var deleteBox = row.querySelector("input[type=checkbox][name$='-DELETE']");
+      if (deleteBox) { deleteBox.checked = true; }
+      row.hidden = true;
+    }
+  });
+})();
+</script>
 {% endblock %}

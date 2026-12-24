@@ -79,9 +79,54 @@ All shared decisions are in [docs/decisions.md](docs/decisions.md).
 python manage.py test
 ```
 
+## Accounts (Member 1)
+
+Registration, login, logout and the user profile. Access checks for every other app live in `accounts/permissions.py`.
+
+### URLs
+
+| URL | Name | Who | What it does |
+|---|---|---|---|
+| `/accounts/register/` | `accounts:register` | Anyone | Create an account (username, email, password); logs the user in |
+| `/accounts/login/` | `accounts:login` | Anyone | Log in; supports `?next=` |
+| `/accounts/logout/` | `accounts:logout` | Logged in | Log out. **POST only**: use a form with `{% csrf_token %}`, not a link |
+| `/accounts/profile/` | `accounts:profile` | Logged in | Shows username, email, bio and profile picture |
+
+Every new user (including users made in the admin) gets a `UserProfile` automatically.
+
+### Setup notes
+
+```bash
+python manage.py migrate
+python manage.py createsuperuser     # each member creates their own; the database is not shared
+python manage.py test accounts
+```
+
+Login and registration send the user to `LOGIN_REDIRECT_URL`; logout goes to `LOGOUT_REDIRECT_URL` (both in `cookmate/settings.py`).
+Password reset by email and profile editing are added in Week 2.
+
+### How other apps check the current user
+
+Import from `accounts.permissions`. Do not write your own checks.
+
+```python
+from accounts.permissions import login_required, staff_required, owner_required, is_premium, is_chef
+
+@login_required                                   # anonymous -> login page
+def recipe_create(request): ...
+
+@staff_required                                   # non-staff -> 403
+def review_list(request): ...
+
+@owner_required(Recipe, owner_field="author", url_kwarg="slug", lookup_field="slug")
+def recipe_edit(request, slug): ...               # not the owner -> 403
+```
+
+Class-based views use `StaffRequiredMixin` and `OwnerRequiredMixin`. `is_premium`, `is_chef` and `can_upload_video` always return `False` until Week 3.
+Full details and examples: [docs/accounts-helpers.md](docs/accounts-helpers.md).
+
 ## Sections to be added by each member
 
-- Accounts: URLs, permission helpers, how other apps check the current user (Member 1, Day 5)
 - Recipes: models and moderation notes (Member 2, Week 4)
 - Discovery: pages and template blocks (Member 3, Week 4)
 - Docker: how to run with `docker compose` (Member 1, Week 3)
