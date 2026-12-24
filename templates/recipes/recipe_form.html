@@ -24,6 +24,9 @@
     </div>
   {% endfor %}
   <p><small>Image: JPG, PNG or WebP, maximum 2 MB.</small></p>
+  {% if not can_upload_video %}
+    <p><small>Video upload is available to premium members and chefs.</small></p>
+  {% endif %}
 
   <fieldset>
     <legend>Ingredients</legend>
