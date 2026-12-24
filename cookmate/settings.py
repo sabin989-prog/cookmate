@@ -115,8 +115,8 @@ MEDIA_ROOT = BASE_DIR / "media"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Upload limits (agreed in docs/decisions.md) ------------------------
-IMAGE_MAX_UPLOAD_MB = 2
-VIDEO_MAX_UPLOAD_MB = 50
+IMAGE_MAX_UPLOAD_MB = 10
+VIDEO_MAX_UPLOAD_MB = 1024
 
 # --- Email (console in development; SMTP from environment in production) --
 EMAIL_BACKEND = os.environ.get(

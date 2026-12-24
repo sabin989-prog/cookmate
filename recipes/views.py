@@ -5,6 +5,7 @@ from django.db.models import F
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts import permissions
 from accounts.permissions import is_owner, login_required
 
 from .choices import STATUS_APPROVED, STATUS_PENDING
@@ -52,7 +53,7 @@ def recipe_create(request):
     1, 2, 3 in the order the rows were submitted.
     """
     if request.method == "POST":
-        form = RecipeForm(request.POST, request.FILES)
+        form = RecipeForm(request.POST, request.FILES, user=request.user)
         ingredient_formset = IngredientFormSet(request.POST, prefix="ingredients")
         step_formset = StepFormSet(request.POST, prefix="steps")
 
@@ -63,6 +64,8 @@ def recipe_create(request):
                 recipe = form.save(commit=False)
                 recipe.author = request.user
                 recipe.status = STATUS_PENDING
+                if not permissions.can_upload_video(request.user):
+                    recipe.video = None  # safeguard: never store a video for users who may not upload one
                 recipe.save()
 
                 ingredient_formset.instance = recipe
@@ -77,7 +80,7 @@ def recipe_create(request):
             messages.success(request, "Recipe submitted. It will appear after admin approval.")
             return redirect("recipes:detail", slug=recipe.slug)
     else:
-        form = RecipeForm()
+        form = RecipeForm(user=request.user)
         ingredient_formset = IngredientFormSet(prefix="ingredients")
         step_formset = StepFormSet(prefix="steps")
 
@@ -85,5 +88,6 @@ def recipe_create(request):
         "form": form,
         "ingredient_formset": ingredient_formset,
         "step_formset": step_formset,
+        "can_upload_video": form.can_video,
     }
     return render(request, "recipes/recipe_form.html", context)
