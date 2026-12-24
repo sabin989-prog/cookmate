@@ -2,14 +2,46 @@
 {% block title %}Search{% endblock %}
 {% block content %}
 <h1>Search recipes</h1>
-{% include "includes/search_bar.html" %}
-{% if query %}<p class="result-count">Results for "{{ query }}"</p>{% endif %}
+
+<form class="filter-form" method="get" action="{% url 'discovery:search' %}" role="search">
+  <div class="form-field">
+    <label for="f-q">Search</label>
+    <input id="f-q" type="search" name="q" value="{{ query }}" placeholder="Title, description or ingredient">
+  </div>
+  <div class="form-field">
+    <label for="f-location">Location</label>
+    <select id="f-location" name="location">
+      <option value="">All locations</option>
+      {% for value, label in location_choices %}
+        <option value="{{ value }}"{% if value == location %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="form-field">
+    <label for="f-season">Season</label>
+    <select id="f-season" name="season">
+      <option value="">All seasons</option>
+      {% for value, label in season_choices %}
+        <option value="{{ value }}"{% if value == season %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Search</button>
+    <a class="btn btn-secondary" href="{% url 'discovery:search' %}">Clear</a>
+  </div>
+</form>
+
+<p class="result-count" role="status">
+  {{ page_obj.paginator.count }} recipe{{ page_obj.paginator.count|pluralize }} found
+</p>
+
 {% if page_obj %}
   <div class="recipe-grid">
     {% for recipe in page_obj %}{% include "includes/recipe_card.html" %}{% endfor %}
   </div>
   {% include "includes/pagination.html" %}
 {% else %}
-  {% include "includes/empty_state.html" with title="No matches" text="Check the spelling or try an ingredient instead." %}
+  {% include "includes/empty_state.html" with title="No matches" text="Try a different word, an ingredient, or clear the filters." %}
 {% endif %}
 {% endblock %}

@@ -121,3 +121,7 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 .recipe-hero, .recipe-video { width: 100%; border-radius: var(--radius); margin: 1rem 0; }
 .ingredient-list, .step-list { padding-left: 1.25rem; }
 .step-list li, .ingredient-list li { margin-bottom: .4rem; }
+
+.filter-form { display: grid; gap: 0 1rem; grid-template-columns: 1fr; align-items: end; margin-bottom: 1rem; }
+.filter-actions { display: flex; gap: .5rem; margin-bottom: 1rem; }
+@media (min-width: 640px) { .filter-form { grid-template-columns: 2fr 1fr 1fr; } .filter-actions { grid-column: 1 / -1; } }
