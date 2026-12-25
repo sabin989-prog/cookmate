@@ -30,6 +30,13 @@ class RealBaseTemplateRenderTests(TestCase):
         self.client.force_login(user)
         self.assertContains(self.client.get(reverse("accounts:profile_edit")), "Edit your profile")
 
+    def test_saved_page_renders_with_real_templates(self):
+        user = User.objects.create_user("sita", "sita@example.com", "Str0ng-pass-123")
+        self.client.force_login(user)
+        response = self.client.get(reverse("accounts:saved"))
+        self.assertContains(response, "Saved recipes")
+        self.assertContains(response, "Nothing saved yet")
+
     def test_page_title_is_not_doubled(self):
         for name in ("accounts:register", "accounts:login", "accounts:password_reset"):
             self.assertNotContains(self.client.get(reverse(name)), "| CookMate | CookMate")

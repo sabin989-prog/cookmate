@@ -1,0 +1,16 @@
+{% comment %}
+Save / unsave button. Include it where a `recipe` is available and pass `is_saved`:
+    {% include "accounts/_save_button.html" with is_saved=is_saved %}        (recipe detail page)
+Visitors see a "Log in to save" link instead of a button. Saving is a POST, never a link.
+{% endcomment %}
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'accounts:toggle_save' recipe.slug %}" class="save-form">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button type="submit" class="btn btn-secondary btn-sm" aria-pressed="{% if is_saved %}true{% else %}false{% endif %}">
+      {% if is_saved %}Saved &#10003; (remove){% else %}Save recipe{% endif %}
+    </button>
+  </form>
+{% else %}
+  <a class="btn btn-secondary btn-sm" href="{% url 'accounts:login' %}?next={{ request.get_full_path|urlencode }}">Log in to save</a>
+{% endif %}
