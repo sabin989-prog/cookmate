@@ -29,7 +29,7 @@ def search(request):
         recipes = recipes.filter(
             Q(title__icontains=query)
             | Q(description__icontains=query)
-            | Q(recipeingredient__name__icontains=query)
+            | Q(ingredients__name__icontains=query)
         ).distinct()
 
     if location in dict(location_choices):
@@ -59,7 +59,7 @@ def search(request):
 
 
 def saved(request):
-    return render(request, "discovery/saved.html")
+    return render(request, "discovery/esaved.html")
 
 
 def uploads(request):
