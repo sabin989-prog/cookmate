@@ -11,6 +11,8 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(), name="logout"),  # POST only; redirects to LOGOUT_REDIRECT_URL
     path("profile/", views.profile, name="profile"),
     path("profile/edit/", views.profile_edit, name="profile_edit"),
+    path("saved/", views.saved_recipes, name="saved"),
+    path("saved/toggle/<slug:slug>/", views.toggle_save, name="toggle_save"),
     # Forgot password (Django's built-in views, with CookMate templates and namespaced redirects)
     path(
         "password-reset/",
