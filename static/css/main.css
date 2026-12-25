@@ -125,3 +125,6 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 .filter-form { display: grid; gap: 0 1rem; grid-template-columns: 1fr; align-items: end; margin-bottom: 1rem; }
 .filter-actions { display: flex; gap: .5rem; margin-bottom: 1rem; }
 @media (min-width: 640px) { .filter-form { grid-template-columns: 2fr 1fr 1fr; } .filter-actions { grid-column: 1 / -1; } }
+
+.upload-main { min-width: 0; }
+.upload-note { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }

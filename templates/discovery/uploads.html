@@ -5,15 +5,24 @@
   <h1>My uploads</h1>
   <a class="btn btn-primary" href="{% url 'recipes:create' %}">Share a recipe</a>
 </div>
-{% if recipes %}
+
+{% if page_obj %}
   <ul class="upload-list">
-    {% for recipe in recipes %}
+    {% for recipe in page_obj %}
     <li class="upload-item">
-      <a href="{% url 'recipes:detail' recipe.slug %}">{{ recipe.title }}</a>
-      <span class="badge badge-{{ recipe.status }}">{{ recipe.status|capfirst }}</span>
+      <div class="upload-main">
+        <a href="{% url 'recipes:detail' recipe.slug %}">{{ recipe.title }}</a>
+        {% if recipe.status == "rejected" and recipe.rejection_reason %}
+          <p class="rejection-reason">Reason: {{ recipe.rejection_reason }}</p>
+        {% elif recipe.status == "pending" %}
+          <p class="upload-note">Waiting for admin review. It is not public yet.</p>
+        {% endif %}
+      </div>
+      <span class="status-badge status-{{ recipe.status }}">{{ recipe.get_status_display }}</span>
     </li>
     {% endfor %}
   </ul>
+  {% include "includes/pagination.html" %}
 {% else %}
   {% include "includes/empty_state.html" with title="No uploads yet" text="Recipes you share appear here with their review status." %}
 {% endif %}
