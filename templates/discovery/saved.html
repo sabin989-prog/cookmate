@@ -6,7 +6,9 @@
   <div class="recipe-grid">
     {% for recipe in recipes %}{% include "includes/recipe_card.html" %}{% endfor %}
   </div>
+  {% include "includes/pagination.html" %}
 {% else %}
-  {% include "includes/empty_state.html" with title="Nothing saved yet" text="Save a recipe to find it here later." %}
+  {% url 'recipes:list' as browse_url %}
+  {% include "includes/empty_state.html" with title="Nothing saved yet" text="Save a recipe to find it here later." action_url=browse_url action_label="Browse recipes" %}
 {% endif %}
 {% endblock %}

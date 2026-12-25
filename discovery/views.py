@@ -1,6 +1,8 @@
+from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import render
+from accounts.models import SavedRecipe
 from recipes.models import Recipe
 
 
@@ -58,9 +60,21 @@ def search(request):
     })
 
 
-def saved(request):
-    return render(request, "discovery/esaved.html")
-
-
+@login_required
 def uploads(request):
-    return render(request, "discovery/uploads.html")
+    recipes = Recipe.objects.filter(author=request.user).order_by("-id")
+    page_obj = Paginator(recipes, 12).get_page(request.GET.get("page"))
+    return render(request, "discovery/uploads.html", {"page_obj": page_obj})
+
+
+@login_required
+def saved(request):
+    saves = (
+        SavedRecipe.objects
+        .filter(user=request.user, recipe__status="approved")
+        .select_related("recipe", "recipe__author")
+        .order_by("-created_at")
+    )
+    page_obj = Paginator(saves, 12).get_page(request.GET.get("page"))
+    recipes = [save.recipe for save in page_obj]
+    return render(request, "discovery/saved.html", {"page_obj": page_obj, "recipes": recipes})

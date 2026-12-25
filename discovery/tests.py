@@ -12,3 +12,14 @@ class SearchViewTests(TestCase):
         response = self.client.get(reverse("discovery:search"), {"location": "nowhere", "season": "???"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["location"], "")
+
+class AccountPagesTests(TestCase):
+    def test_uploads_requires_login(self):
+        response = self.client.get(reverse("discovery:uploads"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login", response.url)
+
+    def test_saved_requires_login(self):
+        response = self.client.get(reverse("discovery:saved"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login", response.url)
