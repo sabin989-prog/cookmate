@@ -9,6 +9,7 @@ Other members call these instead of writing their own queries, so "approved only
     )
 
 Popularity = number of saves, with view_count as the tiebreaker (decision log).
+When everything ties (even the timestamp), the higher id, i.e. the newer recipe, comes first.
 Saves come from Member 1's SavedRecipe model (related_name "saves" on the recipe
 foreign key). Until that exists, popularity falls back to view_count alone.
 Every recipe returned has a .save_count attribute (0 when saves are not available).
@@ -49,10 +50,10 @@ def popular_recipes(queryset=None):
     recipes = approved_recipes() if queryset is None else queryset
     if _has_saves_relation():
         return recipes.annotate(save_count=Count("saves", distinct=True)).order_by(
-            "-save_count", "-view_count", "-created_at"
+            "-save_count", "-view_count", "-created_at", "-pk"
         )
     return recipes.annotate(save_count=Value(0, output_field=IntegerField())).order_by(
-        "-view_count", "-created_at"
+        "-view_count", "-created_at", "-pk"
     )
 
 
@@ -99,4 +100,4 @@ def search_recipes(query=None, location=None, season=None, max_cooking_time=None
 
     if order == "popular":
         return popular_recipes(recipes)
-    return recipes.order_by("-created_at")
+    return recipes.order_by("-created_at", "-pk")
