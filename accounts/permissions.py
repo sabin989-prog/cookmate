@@ -11,27 +11,38 @@ Owner: Member 1. Other members import from here and never write their own checks
 
 Rules:
 - Anonymous users are redirected to the login page (with ?next=).
-- Logged-in users who are not allowed get a 403 (PermissionDenied).
+- Logged-in users who are not allowed get a 403 (PermissionDenied), with ONE exception:
+  a logged-in user who is not premium is sent to the upgrade page with a message,
+  because that is something they can act on.
 """
 from functools import wraps
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, redirect
 
 __all__ = [
     "login_required",
     "staff_required",
     "owner_required",
+    "premium_required",
+    "chef_required",
     "StaffRequiredMixin",
     "OwnerRequiredMixin",
+    "PremiumRequiredMixin",
+    "ChefRequiredMixin",
     "LoginRequiredMixin",
     "is_owner",
     "is_premium",
     "is_chef",
     "can_upload_video",
 ]
+
+
+PREMIUM_MESSAGE = "This feature is for premium members. Upgrade to continue."
+UPGRADE_URL_NAME = "payments:upgrade"
 
 
 # --- Role helpers (STUBS) ---------------------------------------------------
@@ -103,6 +114,36 @@ def owner_required(model, owner_field="author", url_kwarg="slug", lookup_field="
     return decorator
 
 
+def premium_required(view_func):
+    """
+    Only premium members. Anonymous -> login page. Logged in but not premium -> the upgrade page,
+    with a message. Checks is_premium() on every request, so expiry takes effect immediately.
+    """
+
+    @wraps(view_func)
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if not is_premium(request.user):
+            messages.info(request, PREMIUM_MESSAGE, fail_silently=True)
+            return redirect(UPGRADE_URL_NAME)
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
+
+
+def chef_required(view_func):
+    """Only approved chefs. Anonymous -> login page, logged-in non-chef -> 403."""
+
+    @wraps(view_func)
+    @login_required
+    def _wrapped(request, *args, **kwargs):
+        if not is_chef(request.user):
+            raise PermissionDenied
+        return view_func(request, *args, **kwargs)
+
+    return _wrapped
+
+
 # --- Class-based view mixins -------------------------------------------------
 
 class StaffRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -125,3 +166,23 @@ class OwnerRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
 
     def test_func(self):
         return is_owner(self.request.user, self.get_object(), self.owner_field, self.allow_staff)
+
+
+class PremiumRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Only premium members. Logged-in non-premium users are sent to the upgrade page."""
+
+    def test_func(self):
+        return is_premium(self.request.user)
+
+    def handle_no_permission(self):
+        if self.request.user.is_authenticated:
+            messages.info(self.request, PREMIUM_MESSAGE, fail_silently=True)
+            return redirect(UPGRADE_URL_NAME)
+        return super().handle_no_permission()
+
+
+class ChefRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
+    """Only approved chefs. Anonymous -> login page, logged-in non-chef -> 403."""
+
+    def test_func(self):
+        return is_chef(self.request.user)
