@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <p>You are about to reject {{ recipes|length }} recipe(s). Rejected recipes are hidden from the public and the author can edit and resubmit them.</p>
+  <ul>
+    {% for recipe in recipes %}
+      <li>{{ recipe.title }} (by {{ recipe.author }}, currently {{ recipe.get_status_display }})</li>
+    {% endfor %}
+  </ul>
+
+  {% for pk in selected %}
+    <input type="hidden" name="_selected_action" value="{{ pk }}">
+  {% endfor %}
+  <input type="hidden" name="action" value="reject_recipes">
+  <input type="hidden" name="apply" value="1">
+
+  {{ form.as_p }}
+
+  <input type="submit" value="Reject recipes">
+  <a href="{% url 'admin:recipes_recipe_changelist' %}">Cancel</a>
+</form>
+{% endblock %}
