@@ -1,0 +1,22 @@
+# Run the whole project:  docker compose up --build   ->  http://localhost:8000
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    # Optional .env (copy .env.example). The project also runs without one.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DEBUG: ${DEBUG:-True}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      SQLITE_PATH: /app/data/db.sqlite3
+    volumes:
+      - db_data:/app/data        # the SQLite database survives restarts
+      - media_data:/app/media    # uploaded pictures and videos survive restarts
+      # - .:/app                 # uncomment to see code edits without rebuilding
+
+volumes:
+  db_data:
+  media_data:
