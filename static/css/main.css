@@ -128,3 +128,11 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 
 .upload-main { min-width: 0; }
 .upload-note { margin: .2rem 0 0; color: var(--muted); font-size: .9rem; }
+
+.avatar-lg { width: 96px; height: 96px; font-size: 2.2rem; }
+.profile-head { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+.profile-badges { margin: .25rem 0 .5rem; }
+.profile-details { max-width: 640px; margin-bottom: 2rem; }
+.profile-list { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
+.profile-list dt { font-weight: 600; }
+.profile-list dd { margin: 0; }
