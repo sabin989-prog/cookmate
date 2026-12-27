@@ -136,3 +136,20 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 .profile-list { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; }
 .profile-list dt { font-weight: 600; }
 .profile-list dd { margin: 0; }
+
+.page-intro { color: var(--muted); max-width: 640px; }
+.plan-layout { display: grid; gap: 1.5rem; grid-template-columns: 1fr; margin-top: 1rem; }
+.plan-period { font: 400 .95rem var(--font-body); color: var(--muted); }
+.plan-benefits { padding-left: 1.2rem; }
+.compare-table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.compare-table th, .compare-table td { border: 1px solid var(--border); padding: .5rem .75rem; text-align: left; }
+.compare-table thead th { background: var(--primary); color: #fff; }
+.chef-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+.chef-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.chef-head h2 { margin: 0; font-size: 1.15rem; }
+.chef-facts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .75rem; margin: 0 0 .75rem; }
+.chef-facts dt { font-weight: 600; }
+.chef-facts dd { margin: 0; }
+.avatar-md { width: 56px; height: 56px; font-size: 1.4rem; }
+@media (min-width: 640px) { .chef-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .chef-grid { grid-template-columns: repeat(3, 1fr); } .plan-layout { grid-template-columns: 1fr 1.2fr; } }

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Premium{% endblock %}
+{% block content %}
+<h1>Go premium</h1>
+<p class="page-intro">Unlock video uploads and book a chef to cook at your home.</p>
+
+<div class="plan-layout">
+  <section class="plan-card" aria-labelledby="plan-heading">
+    <h2 id="plan-heading">30-day premium plan</h2>
+    <p class="plan-price">
+      {% if price %}NPR {{ price }}{% else %}Price to be confirmed{% endif %}
+      <span class="plan-period">per 30 days</span>
+    </p>
+    <ul class="plan-benefits">
+      <li>Upload recipe videos (MP4 or WebM, up to 50 MB)</li>
+      <li>Request a chef to cook at your location</li>
+      <li>Paying again extends your plan by 30 days</li>
+    </ul>
+
+    {% if is_chef %}
+      <p class="alert alert-info">Chefs can upload videos without paying, so you don't need premium.</p>
+    {% elif is_premium %}
+      <p class="alert alert-success">Your premium plan is active.</p>
+      <button class="btn btn-primary" type="button" disabled>Extend with eSewa (coming soon)</button>
+    {% elif user.is_authenticated %}
+      <button class="btn btn-primary" type="button" disabled>Pay with eSewa (coming soon)</button>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in to upgrade</a>
+    {% endif %}
+  </section>
+
+  <section class="plan-compare" aria-labelledby="compare-heading">
+    <h2 id="compare-heading">What you get</h2>
+    <table class="compare-table">
+      <thead>
+        <tr><th scope="col">Feature</th><th scope="col">Regular</th><th scope="col">Premium</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Browse and save recipes</th><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Share recipes with photos</th><td>Yes</td><td>Yes</td></tr>
+        <tr><th scope="row">Upload recipe videos</th><td>No</td><td>Yes</td></tr>
+        <tr><th scope="row">Book a chef</th><td>No</td><td>Yes</td></tr>
+      </tbody>
+    </table>
+    <p class="upload-note">If your plan expires, your existing videos stay visible, but you can't upload new ones until you renew.</p>
+  </section>
+</div>
+{% endblock %}
