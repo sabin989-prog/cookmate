@@ -2,17 +2,32 @@
 {% block title %}Chefs{% endblock %}
 {% block content %}
 <h1>Chefs</h1>
+<p class="page-intro">Approved chefs you can book to cook at your location. Booking is for premium users.</p>
+
 {% if chefs %}
-  <div class="recipe-grid">
+  <div class="chef-grid">
     {% for chef in chefs %}
     <article class="chef-card">
-      <h2>{{ chef.user.get_full_name|default:chef.user.username }}</h2>
-      <span class="badge badge-chef">Chef</span>
-      <p>{{ chef.bio|truncatechars:120 }}</p>
+      <div class="chef-head">
+        {% include "includes/avatar.html" with person=chef.user size_class="avatar-md" %}
+        <div>
+          <h2>{{ chef.user.get_full_name|default:chef.user.username }}</h2>
+          <span class="badge badge-chef">Chef</span>
+        </div>
+      </div>
+      <dl class="chef-facts">
+        {% if chef.specialties %}<dt>Specialties</dt><dd>{{ chef.specialties }}</dd>{% endif %}
+        {% if chef.service_area %}<dt>Service area</dt><dd>{{ chef.service_area }}</dd>{% endif %}
+        {% if chef.experience_years %}<dt>Experience</dt><dd>{{ chef.experience_years }} year{{ chef.experience_years|pluralize }}</dd>{% endif %}
+      </dl>
+      <p>{{ chef.bio|truncatechars:140 }}</p>
+      {% url 'chefs:detail' chef.pk as detail_url %}
+      {% if detail_url %}<a class="btn btn-secondary btn-sm" href="{{ detail_url }}">View profile</a>{% endif %}
     </article>
     {% endfor %}
   </div>
 {% else %}
-  {% include "includes/empty_state.html" with title="No chefs yet" text="Approved chefs will be listed here." %}
+  {% url 'chefs:apply' as apply_url %}
+  {% include "includes/empty_state.html" with title="No chefs yet" text="Approved chefs will be listed here. Are you a cook? Apply to become a chef." action_url=apply_url action_label="Apply as a chef" %}
 {% endif %}
 {% endblock %}

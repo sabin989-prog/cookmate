@@ -29,3 +29,14 @@ class ProfilePageTests(TestCase):
         response = self.client.get(reverse("accounts:profile"))
         self.assertEqual(response.status_code, 302)
         self.assertIn("login", response.url)
+
+class StaticPagesTests(TestCase):
+    def test_upgrade_page_loads_for_visitor(self):
+        response = self.client.get(reverse("payments:upgrade"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "30-day premium plan")
+
+    def test_chef_list_shows_empty_state(self):
+        response = self.client.get(reverse("chefs:list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No chefs yet")
