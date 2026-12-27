@@ -1,0 +1,31 @@
+# Keep secrets, local data and clutter out of the image
+.git
+.github
+.gitignore
+.env
+*.env
+!.env.example
+
+.venv
+venv
+env
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.coverage
+htmlcov
+
+# Local database and uploads live in Docker volumes, never inside the image
+db.sqlite3
+*.sqlite3
+media
+data
+
+# Not needed to run the app
+.vscode
+.idea
+*.md
+docs
+Dockerfile
+docker-compose*.yml
+.dockerignore
