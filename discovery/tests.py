@@ -23,3 +23,9 @@ class AccountPagesTests(TestCase):
         response = self.client.get(reverse("discovery:saved"))
         self.assertEqual(response.status_code, 302)
         self.assertIn("login", response.url)
+
+class ProfilePageTests(TestCase):
+    def test_profile_requires_login(self):
+        response = self.client.get(reverse("accounts:profile"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn("login", response.url)

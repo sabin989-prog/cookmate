@@ -5,12 +5,18 @@
 {% block content %}
 <section class="profile-card">
   {% if profile.profile_image %}
-    <img src="{{ profile.profile_image.url }}" alt="Profile picture of {{ user.username }}" class="avatar">
+    <img src="{{ profile.profile_image.url }}" alt="Profile picture of {{ user.username }}" class="avatar avatar-lg">
   {% else %}
-    <div class="avatar avatar-placeholder" aria-hidden="true">{{ user.username|slice:":1"|upper }}</div>
+    <div class="avatar avatar-placeholder avatar-lg" aria-hidden="true">{{ user.username|slice:":1"|upper }}</div>
   {% endif %}
 
   <h1>{{ user.username }}</h1>
+
+  <p class="profile-badges">
+    {% if is_premium %}<span class="badge badge-premium">Premium</span>{% endif %}
+    {% if is_chef %}<span class="badge badge-chef">Chef</span>{% endif %}
+    {% if not is_premium and not is_chef %}<span class="badge">Regular user</span>{% endif %}
+  </p>
 
   <dl class="profile-details">
     <dt>Email</dt>
@@ -21,7 +27,13 @@
     <dd>{{ profile.phone|default:"Not set" }}</dd>
     <dt>Address</dt>
     <dd>{{ profile.address|default:"Not set" }}</dd>
+    <dt>Member since</dt>
+    <dd>{{ user.date_joined|date:"j F Y" }}</dd>
   </dl>
+
+  {% if not is_premium and not is_chef %}
+    <p><a href="{% url 'payments:upgrade' %}">Go premium</a> to upload recipe videos.</p>
+  {% endif %}
 
   <p><a class="btn btn-primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a></p>
 
@@ -30,4 +42,16 @@
     <button type="submit" class="btn">Log out</button>
   </form>
 </section>
+
+{% if recipes %}
+<section aria-labelledby="mine-heading">
+  <div class="section-head">
+    <h2 id="mine-heading">My approved recipes</h2>
+    <a href="{% url 'discovery:uploads' %}">All my uploads</a>
+  </div>
+  <div class="recipe-grid">
+    {% for recipe in recipes %}{% include "includes/recipe_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

@@ -33,11 +33,7 @@
             <a href="{% url 'payments:upgrade' %}">Go premium</a>
           {% endif %}
           <a class="nav-profile" href="{% url 'accounts:profile' %}">
-            {% if user.userprofile.profile_image %}
-              <img class="avatar" src="{{ user.userprofile.profile_image.url }}" alt="">
-            {% else %}
-              <span class="avatar avatar-default" aria-hidden="true">{{ user.username|slice:":1"|upper }}</span>
-            {% endif %}
+            {% include "includes/avatar.html" with person=user %}
             <span>{{ user.username }}</span>
           </a>
           <form class="inline-form" method="post" action="{% url 'accounts:logout' %}">
