@@ -37,6 +37,50 @@ To generate a secret key:
 python -c "from django.core.management.utils import get_random_secret_key as k; print(k())"
 ```
 
+## Run with Docker (optional)
+
+Docker runs the project, its database and its uploads in a container, so every member gets exactly the same setup. You do not need a virtual environment for this.
+
+**You need:** Docker Desktop (Windows or macOS), or Docker Engine on Linux, with Docker Compose v2.24 or newer. Check with `docker compose version`.
+
+```bash
+docker compose up --build
+```
+
+The first build takes a few minutes. When the log shows the server running, open http://localhost:8000/. Stop it with `Ctrl+C`.
+
+### Everyday commands
+
+| Task | Command |
+|---|---|
+| Start | `docker compose up` |
+| Start after changing code or `requirements.txt` | `docker compose up --build` |
+| Stop (keeps your data) | `Ctrl+C`, or `docker compose down` |
+| Create an admin account | `docker compose exec web python manage.py createsuperuser` |
+| Load the sample recipes | `docker compose exec web python manage.py loaddata fixtures/sample_recipes.json` |
+| Run the tests | `docker compose run --rm web python manage.py test` |
+| See the logs | `docker compose logs -f` |
+| Open a shell in the container | `docker compose exec web sh` |
+| **Delete** the Docker database and uploads | `docker compose down -v` |
+
+### How it works
+
+- On every start the container applies the database migrations, then starts the server.
+- The database and the uploaded pictures and videos are kept in Docker volumes, so they survive restarts.
+- The Docker database is separate from the `db.sqlite3` on your computer. Admin accounts and recipes you made without Docker do not appear in Docker, and the other way round.
+- A `.env` file is optional. If you have one, it is read when the container starts; it is never copied into the image.
+- To see code changes without rebuilding, uncomment the `- .:/app` line in `docker-compose.yml`.
+
+### Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `Cannot connect to the Docker daemon` | Start Docker Desktop and wait until it says it is running. |
+| `port is already allocated` | Something else uses port 8000, for example `runserver`. Stop it, or change `"8000:8000"` in `docker-compose.yml` to `"8001:8000"` and open port 8001. |
+| An error about `env_file` or `required` | Your Docker Compose is older than v2.24. Update Docker Desktop, or run `cp .env.example .env` (Windows: `copy .env.example .env`). |
+| My code changes do not show | Run `docker compose up --build`. |
+| `entrypoint.sh` fails with `\r` or `not found` | The file has Windows line endings. Run `git add --renormalize .`, or clone the repository again. |
+
 ## Project structure
 
 ```
@@ -129,4 +173,3 @@ Full details and examples: [docs/accounts-helpers.md](docs/accounts-helpers.md).
 
 - Recipes: models and moderation notes (Member 2, Week 4)
 - Discovery: pages and template blocks (Member 3, Week 4)
-- Docker: how to run with `docker compose` (Member 1, Week 3)

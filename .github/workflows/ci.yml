@@ -34,3 +34,39 @@ jobs:
 
       - name: Run tests
         run: python manage.py test
+
+  # Builds the Docker image, starts it exactly like a teammate would, and checks the site answers.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker compose build
+
+      - name: Start the container
+        run: docker compose up -d
+
+      - name: Wait for the site and check the home page
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/ > /dev/null; then
+              echo "The site is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "The site did not start in time"
+          docker compose logs
+          exit 1
+
+      - name: Run the tests inside the container
+        run: docker compose exec -T web python manage.py test
+
+      - name: Show the container logs if something failed
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop and clean up
+        if: always()
+        run: docker compose down -v
