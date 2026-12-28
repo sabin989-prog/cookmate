@@ -1,6 +1,6 @@
 {# Context: person (a user), size_class (optional) #}
-{% if person.userprofile.profile_image %}
-  <img class="avatar {{ size_class }}" src="{{ person.userprofile.profile_image.url }}" alt="">
+{% if person.profile.profile_image %}
+  <img class="avatar {{ size_class }}" src="{{ person.profile.profile_image.url }}" alt="">
 {% else %}
   <span class="avatar avatar-default {{ size_class }}" aria-hidden="true">{{ person.username|slice:":1"|upper }}</span>
 {% endif %}

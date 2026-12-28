@@ -14,7 +14,7 @@ def home(request):
     }
     return render(request, "discovery/home.html", context)
 
-PER_PAGE = 12
+PER_PAGE = 2
 
 
 def search(request):
@@ -63,7 +63,7 @@ def search(request):
 @login_required
 def uploads(request):
     recipes = Recipe.objects.filter(author=request.user).order_by("-id")
-    page_obj = Paginator(recipes, 12).get_page(request.GET.get("page"))
+    page_obj = Paginator(recipes, 2).get_page(request.GET.get("page"))
     return render(request, "discovery/uploads.html", {"page_obj": page_obj})
 
 
@@ -75,6 +75,6 @@ def saved(request):
         .select_related("recipe", "recipe__author")
         .order_by("-created_at")
     )
-    page_obj = Paginator(saves, 12).get_page(request.GET.get("page"))
+    page_obj = Paginator(saves, 2).get_page(request.GET.get("page"))
     recipes = [save.recipe for save in page_obj]
     return render(request, "discovery/saved.html", {"page_obj": page_obj, "recipes": recipes})
