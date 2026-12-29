@@ -19,7 +19,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 DEMO_ACCOUNTS = ("demo_regular", "demo_premium", "demo_expired", "demo_chef", "demo_admin")
-SUBSCRIPTION_FIELDS = ["user", "starts_at", "expires_at", "status"]
+SUBSCRIPTION_FIELDS = ["user", "starts_at", "expires_at"]
 CHEF_FIELDS = ["user", "bio", "specialties", "experience_years", "service_area", "status", "rejection_reason"]
 
 
@@ -74,9 +74,9 @@ class Command(BaseCommand):
             return
         now = timezone.now()
         if active:
-            values = dict(starts_at=now - timedelta(days=5), expires_at=now + timedelta(days=25), status="active")
+            values = dict(starts_at=now - timedelta(days=5), expires_at=now + timedelta(days=25))
         else:
-            values = dict(starts_at=now - timedelta(days=40), expires_at=now - timedelta(days=10), status="expired")
+            values = dict(starts_at=now - timedelta(days=40), expires_at=now - timedelta(days=10))
         try:
             Subscription.objects.filter(user=user).delete()
             Subscription.objects.create(user=user, **values)
