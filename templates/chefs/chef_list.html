@@ -2,7 +2,9 @@
 {% block title %}Chefs{% endblock %}
 {% block content %}
 <h1>Chefs</h1>
-<p class="page-intro">Approved chefs you can book to cook at your location. Booking is for premium users.</p>
+<p class="page-intro">Approved chefs you can book to cook at your location. Booking is for premium users.
+  {% if user.is_authenticated and not is_chef %}<a href="{% url 'chefs:apply' %}">Apply as a chef</a>{% endif %}
+</p>
 
 {% if chefs %}
   <div class="chef-grid">

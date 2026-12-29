@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Apply as a chef{% endblock %}
+{% block content %}
+<h1>Apply as a chef</h1>
+
+{% if form %}
+  <p class="page-intro">Tell us about your cooking. An admin reviews every application. Approved chefs appear on the chef list and can receive booking requests.</p>
+
+  {% if profile and profile.status == "rejected" %}
+    <div class="alert alert-error" role="alert">
+      <strong>Your last application was not approved.</strong>
+      {% if profile.rejection_reason %}Reason: {{ profile.rejection_reason }}{% endif %}
+      You can update your details and apply again.
+    </div>
+  {% endif %}
+
+  <form class="apply-form" method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-error" role="alert">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+      <div class="form-field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="help-text">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="error-text">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Send application</button>
+  </form>
+
+{% else %}
+  {% if profile.status == "pending" %}
+    <div class="status-panel">
+      <span class="status-badge status-pending">Pending</span>
+      <p>Your application is waiting for admin review. We'll list you as a chef once it's approved.</p>
+    </div>
+  {% elif profile.status == "approved" %}
+    <div class="status-panel">
+      <span class="status-badge status-approved">Approved</span>
+      <p>You're an approved chef.</p>
+      <a class="btn btn-secondary" href="{% url 'chefs:list' %}">See the chef list</a>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
