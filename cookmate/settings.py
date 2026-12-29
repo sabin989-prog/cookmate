@@ -9,6 +9,7 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
+from decimal import Decimal
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -133,3 +134,19 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "CookMate <noreply@coo
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "discovery:home"
 LOGOUT_REDIRECT_URL = "discovery:home"
+
+ESEWA_PRODUCT_CODE = os.environ.get("ESEWA_PRODUCT_CODE", "EPAYTEST")
+ESEWA_SECRET_KEY = os.environ.get(
+    "ESEWA_SECRET_KEY",
+    "8gBm/:&EnhH.1/q" if DEBUG else ""
+)
+ESEWA_PAYMENT_URL = os.environ.get(
+    "ESEWA_PAYMENT_URL",
+    "https://rc-epay.esewa.com.np/api/epay/main/v2/form"
+)
+ESEWA_STATUS_URL = os.environ.get(
+    "ESEWA_STATUS_URL",
+    "https://rc.esewa.com.np/api/epay/transaction/status/"
+)
+PREMIUM_PRICE_NPR = Decimal(os.environ.get("PREMIUM_PRICE_NPR", "100"))
+PREMIUM_DAYS = int(os.environ.get("PREMIUM_DAYS", "30"))
