@@ -153,3 +153,6 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 .avatar-md { width: 56px; height: 56px; font-size: 1.4rem; }
 @media (min-width: 640px) { .chef-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 960px) { .chef-grid { grid-template-columns: repeat(3, 1fr); } .plan-layout { grid-template-columns: 1fr 1.2fr; } }
+
+.apply-form { max-width: 560px; }
+.status-panel { max-width: 560px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
