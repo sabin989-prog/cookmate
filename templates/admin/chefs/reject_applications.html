@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+<form method="post">
+  {% csrf_token %}
+  <p>You are about to reject {{ queryset.count }} application{{ queryset.count|pluralize }}:</p>
+  <ul>
+    {% for chef in queryset %}<li>{{ chef.user.username }}</li>{% endfor %}
+  </ul>
+
+  {{ form.as_p }}
+
+  <input type="hidden" name="action" value="reject_applications">
+  <input type="hidden" name="apply" value="1">
+  <input type="submit" value="Reject applications">
+  <a href="{% url 'admin:chefs_chefprofile_changelist' %}">Cancel</a>
+</form>
+{% endblock %}
