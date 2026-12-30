@@ -11,6 +11,7 @@ from accounts.permissions import is_owner, login_required
 from .choices import STATUS_APPROVED, STATUS_PENDING
 from .forms import IngredientFormSet, RecipeForm, StepFormSet
 from .models import Recipe
+from .video_access import can_watch_video
 
 RECIPES_PER_PAGE = 12
 
@@ -41,6 +42,7 @@ def recipe_detail(request, slug):
         "steps": recipe.steps.all(),
         "is_owner": user_is_owner,
         "is_saved": False,  # SavedRecipe arrives in Week 2; placeholder keeps the key stable.
+        "can_watch_video": can_watch_video(request.user, recipe),
     }
     return render(request, "recipes/recipe_detail.html", context)
 

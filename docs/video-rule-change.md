@@ -1,4 +1,6 @@
-# Video rule change (Member 2): prepared on Week 3 Day 3, switched on Day 4
+# Video rule change (Member 2): prepared on Week 3 Day 3, switched on Day 4 (done)
+
+**Status after Day 4:** `can_watch_video` is wired into the detail view and the role tests run in stub or real mode (see `docs/role-test-plan.md`). The checklist below is kept for reference.
 
 Today the video rule runs on Member 1's stub, which always says "no". When Member 1 makes the helpers real
 (Day 3 push), the recipes code needs almost no change. This page lists exactly what to touch.
