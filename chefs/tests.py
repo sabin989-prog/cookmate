@@ -2,6 +2,7 @@ from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
+from .admin import ChefProfileAdminForm
 
 from .models import ChefProfile
 
@@ -89,3 +90,76 @@ class ApplyViewTests(TestCase):
         response = self.client.post(self.url, {**self.data, "bio": "Too short"})
         self.assertEqual(response.status_code, 200)
         self.assertFalse(ChefProfile.objects.filter(user=self.user).exists())
+
+
+class AdminActionTests(TestCase):
+    def setUp(self):
+        self.admin_user = User.objects.create_superuser("boss", "boss@example.com", "pass12345")
+        self.applicant = User.objects.create_user("c1", password="pass12345")
+        self.profile = ChefProfile.objects.create(
+            user=self.applicant, bio="Cook with many years of experience.",
+            specialties="Newari", service_area="Kathmandu")
+        self.url = reverse("admin:chefs_chefprofile_changelist")
+
+    def post_action(self, action, **extra):
+        data = {"action": action, "_selected_action": [self.profile.pk], **extra}
+        return self.client.post(self.url, data)
+
+    def test_approve_action(self):
+        self.client.force_login(self.admin_user)
+        self.post_action("approve_applications")
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.status, "approved")
+
+    def test_approve_clears_old_reason(self):
+        self.profile.status = "rejected"
+        self.profile.rejection_reason = "Needs more detail"
+        self.profile.save()
+        self.client.force_login(self.admin_user)
+        self.post_action("approve_applications")
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.rejection_reason, "")
+
+    def test_reject_first_asks_for_reason(self):
+        self.client.force_login(self.admin_user)
+        response = self.post_action("reject_applications")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Reason for rejection")
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.status, "pending")
+
+    def test_reject_with_reason(self):
+        self.client.force_login(self.admin_user)
+        self.post_action("reject_applications", apply="1", reason="Please add more detail.")
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.status, "rejected")
+        self.assertEqual(self.profile.rejection_reason, "Please add more detail.")
+
+    def test_reject_without_reason_does_nothing(self):
+        self.client.force_login(self.admin_user)
+        self.post_action("reject_applications", apply="1", reason="   ")
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.status, "pending")
+
+    def test_non_staff_cannot_run_actions(self):
+        self.client.force_login(self.applicant)
+        response = self.post_action("approve_applications")
+        self.assertEqual(response.status_code, 302)
+        self.profile.refresh_from_db()
+        self.assertEqual(self.profile.status, "pending")
+
+    def test_admin_form_requires_reason_when_rejected(self):
+        form = ChefProfileAdminForm(data={
+            "user": self.applicant.pk, "bio": "Cook", "specialties": "x",
+            "experience_years": 1, "service_area": "y",
+            "status": "rejected", "rejection_reason": ""}, instance=self.profile)
+        self.assertFalse(form.is_valid())
+        self.assertIn("rejection_reason", form.errors)
+
+    def test_rejected_applicant_sees_reason_on_apply_page(self):
+        self.profile.status = "rejected"
+        self.profile.rejection_reason = "Please add more detail."
+        self.profile.save()
+        self.client.force_login(self.applicant)
+        response = self.client.get(reverse("chefs:apply"))
+        self.assertContains(response, "Please add more detail.")
