@@ -1,26 +1,31 @@
-"""Role tests for recipes (Member 2, Week 3 Day 1): regular, premium, expired, chef, admin, visitor.
+"""Role tests for recipes (Member 2): visitor, regular, premium, expired, chef, admin.
 
-STUB PHASE. Member 1's role helpers still return False, so real premium and chef users
-cannot exist yet. Until they do, these tests give each user a role and replace
-accounts.permissions.can_upload_video with the rule from the plan:
+These tests run in two modes and pick the right one by themselves:
 
-    can_upload_video = premium or chef or staff        (expired premium: no)
+* STUB MODE: Member 1's helpers still return False. Each test user is given a role, and
+  accounts.permissions.can_upload_video is replaced by the rule from the plan
+  (premium or chef or staff; expired premium: no).
+* REAL MODE: the helpers are real. Test users get real data (a Subscription for premium and
+  expired, an approved ChefProfile for chef) and nothing is patched. The tests under
+  RealRoleHelperTests only run in this mode.
 
-When Member 1 pushes the real helpers (Week 3 Day 3) and the video rule is wired (Day 4):
-  1. change make_user() to create a Subscription / ChefProfile instead of recording a role;
-  2. delete the patch in RolesBase.setUp();
-  3. turn the skipped tests at the bottom into real tests.
-The expectations below do not change.
+The expectations are identical in both modes.
 """
 import os
 import shutil
 import tempfile
-from unittest import mock, skip
+from datetime import timedelta
+from unittest import mock
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
 from django.core.files.base import ContentFile
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
+
+from accounts import permissions
 
 from .choices import STATUS_APPROVED, STATUS_PENDING, STATUS_REJECTED
 from .models import Recipe, RecipeIngredient, RecipeStep
@@ -34,19 +39,46 @@ ROLES = ("regular", "premium", "expired", "chef", "admin")
 EVERYONE = ("visitor",) + ROLES
 CAN_UPLOAD_VIDEO = {"premium", "chef", "admin"}  # expired premium cannot upload new videos
 
-_role_of = {}  # user pk -> role (stub phase only)
+_role_of = {}  # stub mode only: user pk -> role
 
 
-def make_user(role):
-    """STUB PHASE: record the role. Later: create the Subscription / ChefProfile here."""
+def helpers_are_real():
+    """True once a staff user can upload video, i.e. Member 1's helpers are no longer stubs."""
+    probe = User.objects.create_user("probe_staff", password="pw", is_staff=True)
+    try:
+        return bool(permissions.can_upload_video(probe))
+    finally:
+        probe.delete()
+
+
+def make_user(role, real):
     user = User.objects.create_user(
         f"{role}_user", password="pw", is_staff=(role == "admin"), is_superuser=(role == "admin"))
-    _role_of[user.pk] = role
+    if not real:
+        _role_of[user.pk] = role
+        return user
+    now = timezone.now()
+    Subscription = apps.get_model("payments", "Subscription")
+    ChefProfile = apps.get_model("chefs", "ChefProfile")
+    if role == "premium":
+        Subscription.objects.create(user=user, starts_at=now - timedelta(days=5),
+                                    expires_at=now + timedelta(days=25), status="active")
+    elif role == "expired":
+        Subscription.objects.create(user=user, starts_at=now - timedelta(days=40),
+                                    expires_at=now - timedelta(days=10), status="expired")
+    elif role == "chef":
+        ChefProfile.objects.create(user=user, bio="Test chef", specialties="Test", experience_years=3,
+                                   service_area="Test", status="approved")
     return user
 
 
-def stub_phase_can_upload_video(user):
+def stub_mode_can_upload_video(user):
     return _role_of.get(user.pk) in CAN_UPLOAD_VIDEO
+
+
+def attach_video(recipe, name="clip.mp4"):
+    recipe.video.save(name, ContentFile(MP4_HEADER + b"0" * 100))
+    return recipe
 
 
 class RolesBase(TestCase):
@@ -65,10 +97,12 @@ class RolesBase(TestCase):
 
     def setUp(self):
         _role_of.clear()
-        patcher = mock.patch("accounts.permissions.can_upload_video", side_effect=stub_phase_can_upload_video)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-        self.users = {role: make_user(role) for role in ROLES}
+        self.real = helpers_are_real()
+        if not self.real:
+            patcher = mock.patch("accounts.permissions.can_upload_video", side_effect=stub_mode_can_upload_video)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        self.users = {role: make_user(role, self.real) for role in ROLES}
         self.author = User.objects.create_user("author", password="pw")  # an ordinary recipe owner
 
     def client_for(self, role):
@@ -76,6 +110,10 @@ class RolesBase(TestCase):
         if role != "visitor":
             client.force_login(self.users[role])
         return client
+
+    def require_real(self):
+        if not self.real:
+            self.skipTest("Member 1's role helpers are still stubs on this branch")
 
 
 class BrowseAndVisibilityTests(RolesBase):
@@ -194,7 +232,7 @@ class EditDeleteAndOwnershipTests(RolesBase):
         own = make_recipe(self.users["expired"], "Expired Recipe", STATUS_APPROVED)
         RecipeIngredient.objects.create(recipe=own, name="Rice", quantity="1 cup")  # the form needs one of each
         RecipeStep.objects.create(recipe=own, step_number=1, instruction="Cook it")
-        own.video.save("old.mp4", ContentFile(MP4_HEADER + b"0" * 100))  # uploaded while premium
+        attach_video(own, "old.mp4")  # uploaded while premium
         old_name = own.video.name
         client = self.client_for("expired")
         edit_url = reverse("recipes:edit", args=[own.slug])
@@ -238,31 +276,99 @@ class ModerationAccessTests(RolesBase):
         self.assertEqual((self.pending.status, self.pending.rejection_reason), (STATUS_REJECTED, "Needs more detail"))
 
 
-# --------------------------------------------------------------------------
-# Test list for the real helpers. Written now so the plan is visible;
-# switch them on when the pieces land (see the notes in each skip message).
-# --------------------------------------------------------------------------
-class PendingRealRoleTests(TestCase):
-    @skip("Week 3 Day 3: needs Member 1's real is_premium (Subscription with expires_at in the future)")
+class WatchingVideoTests(RolesBase):
+    """The detail page shows the player only when can_watch_video is true (Week 3 Day 4)."""
+
+    def detail(self, role, recipe):
+        return self.client_for(role).get(reverse("recipes:detail", args=[recipe.slug]))
+
+    def test_everyone_sees_the_player_for_an_approved_video(self):
+        recipe = attach_video(make_recipe(self.author, "With Video", STATUS_APPROVED))
+        for role in EVERYONE:
+            with self.subTest(role=role):
+                response = self.detail(role, recipe)
+                self.assertTrue(response.context["can_watch_video"])
+                self.assertContains(response, "<video")
+
+    def test_no_player_when_the_recipe_has_no_video(self):
+        recipe = make_recipe(self.author, "No Video", STATUS_APPROVED)
+        for role in EVERYONE:
+            with self.subTest(role=role):
+                response = self.detail(role, recipe)
+                self.assertFalse(response.context["can_watch_video"])
+                self.assertNotContains(response, "<video")
+
+    def test_a_pending_video_is_only_reachable_and_playable_by_the_owner_and_admin(self):
+        recipe = attach_video(make_recipe(self.author, "Pending Video", STATUS_PENDING))
+        for role in EVERYONE:
+            with self.subTest(role=role):
+                response = self.detail(role, recipe)
+                if role == "admin":
+                    self.assertContains(response, "<video")
+                else:
+                    self.assertEqual(response.status_code, 404)  # the player and file URL are never shown
+        owner = Client()
+        owner.force_login(self.author)
+        self.assertContains(owner.get(reverse("recipes:detail", args=[recipe.slug])), "<video")
+
+    def test_a_video_stays_visible_after_its_authors_premium_expires(self):
+        recipe = attach_video(make_recipe(self.users["expired"], "Old Premium Video", STATUS_APPROVED))
+        for role in ("visitor", "regular", "expired"):
+            with self.subTest(role=role):
+                self.assertContains(self.detail(role, recipe), "<video")
+
+    def test_admin_approval_publishes_a_video_recipe_and_rejection_hides_it_again(self):
+        recipe = attach_video(make_recipe(self.users["chef"], "Chef Video", STATUS_PENDING))
+        changelist = reverse("admin:recipes_recipe_changelist")
+        self.assertEqual(self.detail("visitor", recipe).status_code, 404)
+
+        self.client_for("admin").post(
+            changelist, {"action": "approve_recipes", "_selected_action": [recipe.pk]}, follow=True)
+        self.assertContains(self.detail("visitor", recipe), "<video")
+
+        self.client_for("admin").post(
+            changelist, {"action": "reject_recipes", "_selected_action": [recipe.pk],
+                         "apply": "1", "reason": "Video is blurry"}, follow=True)
+        self.assertEqual(self.detail("visitor", recipe).status_code, 404)
+        self.assertContains(self.detail("chef", recipe), "Video is blurry")  # the author sees why
+
+
+class RealRoleHelperTests(RolesBase):
+    """Only run when Member 1's helpers are real; skipped (with a reason) while they are stubs."""
+
     def test_premium_status_comes_from_an_active_subscription(self):
-        ...
+        self.require_real()
+        for role in EVERYONE[1:]:
+            with self.subTest(role=role):
+                self.assertEqual(permissions.is_premium(self.users[role]), role == "premium")
 
-    @skip("Week 3 Day 3: needs Member 1's real is_premium (a Subscription whose expires_at has passed)")
     def test_expired_subscription_is_not_premium_and_cannot_upload_video(self):
-        ...
+        self.require_real()
+        self.assertFalse(permissions.is_premium(self.users["expired"]))
+        self.assertFalse(permissions.can_upload_video(self.users["expired"]))
 
-    @skip("Week 3 Day 3: needs Member 3's ChefProfile and Member 1's real is_chef")
     def test_only_an_approved_chef_profile_counts_as_chef(self):
-        ...
+        self.require_real()
+        ChefProfile = apps.get_model("chefs", "ChefProfile")
+        self.assertTrue(permissions.is_chef(self.users["chef"]))
+        for status in ("pending", "rejected"):
+            applicant = User.objects.create_user(f"{status}_applicant", password="pw")
+            ChefProfile.objects.create(user=applicant, bio="x", specialties="x", experience_years=1,
+                                       service_area="x", status=status)
+            self.assertFalse(permissions.is_chef(applicant), status)
+        for role in ("regular", "premium", "expired", "admin"):
+            self.assertFalse(permissions.is_chef(self.users[role]), role)
 
-    @skip("Week 3 Day 4: video rule wired to real is_premium / is_chef / is_staff")
     def test_can_upload_video_follows_premium_or_chef_or_staff(self):
-        ...
+        self.require_real()
+        for role in ROLES:
+            with self.subTest(role=role):
+                self.assertEqual(permissions.can_upload_video(self.users[role]), role in CAN_UPLOAD_VIDEO)
 
-    @skip("Week 3 Day 4: can_watch_video on the detail page; decide who may watch with Member 3 first")
-    def test_video_is_shown_only_to_allowed_viewers(self):
-        ...
-
-    @skip("Week 3 Day 5: moderation of recipes that contain a video")
-    def test_admin_can_approve_and_reject_video_recipes(self):
-        ...
+    def test_the_helpers_accept_anonymous_visitors(self):
+        # The navbar asks is_premium and is_chef on every page, including for visitors.
+        self.require_real()
+        visitor = AnonymousUser()
+        self.assertFalse(permissions.is_premium(visitor))
+        self.assertFalse(permissions.is_chef(visitor))
+        self.assertFalse(permissions.can_upload_video(visitor))

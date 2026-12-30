@@ -29,23 +29,24 @@ moderated like everyone else's. Editing an approved recipe sends it back to pend
 | `recipes/test_manage.py` | Edit and delete for the owner | Done in Week 2 |
 | `recipes/test_moderation.py` | Approve and reject admin actions | Done in Week 2 |
 
-## Stub phase now, real helpers later
+## Stub mode and real mode (updated Week 3 Day 4)
 
-Member 1's `is_premium`, `is_chef` and `can_upload_video` return False until Week 3 Day 3. So `test_roles.py`
-gives each test user a role and patches `can_upload_video` with the rule above. The skipped tests at the
-bottom of the file are the remaining list, switched on as each piece lands:
+`recipes/test_roles.py` works with Member 1's helpers whether they are still stubs or already real, and picks the
+mode by itself:
 
-| Skipped test | Switch on when |
-|---|---|
-| Premium comes from an active subscription | Day 3, Member 1's Subscription model and real `is_premium` |
-| Expired subscription is not premium | Day 3 |
-| Only an approved ChefProfile is a chef | Day 3, Member 3's ChefProfile and real `is_chef` |
-| `can_upload_video` follows premium, chef or staff | Day 4, video rule wired to the real helpers |
-| Video shown only to allowed viewers | Day 4, after agreeing `can_watch_video` with Member 3 |
-| Admin can approve and reject video recipes | Day 5 |
+* **Stub mode** (helpers return False): each test user gets a role and `can_upload_video` is patched with the
+  rule from the plan.
+* **Real mode**: test users get real data (a Subscription for premium and expired, an approved ChefProfile for chef)
+  and nothing is patched. The expectations are identical.
 
-On Day 4, change `make_user()` to create real Subscription and ChefProfile rows and delete the patch in
-`RolesBase.setUp()`. The expectations stay the same.
+| Test group | Stub mode | Real mode |
+|---|---|---|
+| Visibility, create, edit/delete, moderation, watching video | Runs | Runs |
+| `RealRoleHelperTests` (premium from an active subscription, expired is not premium, only an approved ChefProfile is a chef, `can_upload_video` = premium or chef or staff, helpers accept anonymous visitors) | Skipped with a reason | Runs |
+
+When the real helpers are on your branch and `test_roles.py` shows no skips from `RealRoleHelperTests`,
+the stub phase is over. If a real-mode test fails with a field error, the Subscription or ChefProfile field names
+in `make_user()` differ from Member 1's or Member 3's models; fix them there.
 
 ## Open question to settle with Member 3 (Day 4)
 
