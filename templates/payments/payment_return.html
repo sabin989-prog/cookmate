@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Payment{% endblock %}
+
+{% block content %}
+<section class="plan-card">
+  {% if outcome == "success" %}
+    <h1>We received your return from eSewa</h1>
+    <p>Payment checking is still being switched on, so premium has not been activated yet.</p>
+  {% else %}
+    <h1>The payment was not completed</h1>
+    <p>You can try again from the premium page.</p>
+  {% endif %}
+  <p><a class="btn btn-primary" href="{% url 'payments:upgrade' %}">Back to the premium page</a></p>
+</section>
+{% endblock %}

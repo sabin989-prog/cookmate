@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taking you to eSewa</title>
+</head>
+<body>
+  <main style="font-family: sans-serif; max-width: 32rem; margin: 4rem auto; padding: 0 1rem; text-align: center;">
+    <h1>Taking you to eSewa&hellip;</h1>
+    <p>Please do not close this page.</p>
+
+    {# Sent straight to eSewa. Every value was built and signed on our server. #}
+    <form id="esewa-form" method="post" action="{{ form.action }}">
+      {% for name, value in form.fields.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">
+      {% endfor %}
+      <noscript><p>JavaScript is turned off. Press the button to continue to eSewa.</p></noscript>
+      <button type="submit">Continue to eSewa</button>
+    </form>
+  </main>
+  <script>document.getElementById("esewa-form").submit();</script>
+</body>
+</html>

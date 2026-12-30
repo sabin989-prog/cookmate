@@ -78,7 +78,7 @@ class Payment(models.Model):
     verified_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        ordering = ["-created_at"]
+        ordering = ["-created_at","-pk"]
 
     def __str__(self):
         return f"{self.transaction_uuid} {self.amount} {self.status}"
