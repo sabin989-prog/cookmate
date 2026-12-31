@@ -163,3 +163,55 @@ class AdminActionTests(TestCase):
         self.client.force_login(self.applicant)
         response = self.client.get(reverse("chefs:apply"))
         self.assertContains(response, "Please add more detail.")
+
+class ChefPagesTests(TestCase):
+    def setUp(self):
+        self.owner = User.objects.create_user("approvedchef", password="pass12345")
+        self.pending_user = User.objects.create_user("pendingchef", password="pass12345")
+        self.staff = User.objects.create_user("staffer", password="pass12345", is_staff=True)
+        self.visitor = User.objects.create_user("visitor", password="pass12345")
+        self.approved = ChefProfile.objects.create(
+            user=self.owner, bio="Cook", specialties="Newari",
+            service_area="Kathmandu", status="approved")
+        self.pending = ChefProfile.objects.create(
+            user=self.pending_user, bio="Cook", specialties="Grills",
+            service_area="Lalitpur", status="pending")
+
+    def test_list_shows_only_approved(self):
+        response = self.client.get(reverse("chefs:list"))
+        self.assertContains(response, "approvedchef")
+        self.assertNotContains(response, "pendingchef")
+
+    def test_detail_of_approved_chef_is_public(self):
+        response = self.client.get(reverse("chefs:detail", args=[self.approved.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Newari")
+
+    def test_detail_of_pending_chef_is_404_for_public(self):
+        response = self.client.get(reverse("chefs:detail", args=[self.pending.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_detail_of_pending_chef_is_404_for_other_users(self):
+        self.client.force_login(self.visitor)
+        response = self.client.get(reverse("chefs:detail", args=[self.pending.pk]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_owner_and_staff_can_preview_pending(self):
+        for person in (self.pending_user, self.staff):
+            self.client.force_login(person)
+            response = self.client.get(reverse("chefs:detail", args=[self.pending.pk]))
+            self.assertEqual(response.status_code, 200)
+
+    def test_missing_chef_is_404(self):
+        response = self.client.get(reverse("chefs:detail", args=[9999]))
+        self.assertEqual(response.status_code, 404)
+
+    def test_visitor_is_asked_to_log_in_to_book(self):
+        response = self.client.get(reverse("chefs:detail", args=[self.approved.pk]))
+        self.assertContains(response, "Log in with a premium account")
+
+    def test_private_details_are_not_shown(self):
+        self.owner.email = "secret@example.com"
+        self.owner.save()
+        response = self.client.get(reverse("chefs:detail", args=[self.approved.pk]))
+        self.assertNotContains(response, "secret@example.com")

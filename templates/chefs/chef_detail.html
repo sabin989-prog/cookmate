@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ chef.user.get_full_name|default:chef.user.username }}{% endblock %}
+{% block content %}
+<article class="chef-detail">
+  {% if not chef.is_approved %}
+    <p class="alert alert-info">Preview: this profile is <strong>{{ chef.get_status_display }}</strong> and is not public.</p>
+  {% endif %}
+
+  <header class="chef-detail-head">
+    {% include "includes/avatar.html" with person=chef.user size_class="avatar-lg" %}
+    <div>
+      <h1>{{ chef.user.get_full_name|default:chef.user.username }}</h1>
+      <span class="badge badge-chef">Chef</span>
+    </div>
+  </header>
+
+  <dl class="chef-facts">
+    <dt>Specialties</dt><dd>{{ chef.specialties }}</dd>
+    <dt>Service area</dt><dd>{{ chef.service_area }}</dd>
+    <dt>Experience</dt><dd>{{ chef.experience_years }} year{{ chef.experience_years|pluralize }}</dd>
+  </dl>
+
+  <section aria-labelledby="about-heading">
+    <h2 id="about-heading">About</h2>
+    <p>{{ chef.bio|linebreaksbr }}</p>
+  </section>
+
+  {% if chef.is_approved and user != chef.user %}
+  <section class="booking-box" aria-labelledby="book-heading">
+    <h2 id="book-heading">Book this chef</h2>
+    {% if is_premium %}
+      <p>Ask this chef to cook at your location.</p>
+      <button class="btn btn-primary" type="button" disabled>Send a booking request (coming soon)</button>
+    {% elif user.is_authenticated %}
+      <p>Booking a chef is a premium feature.</p>
+      <a class="btn btn-primary" href="{% url 'payments:upgrade' %}">Go premium</a>
+    {% else %}
+      <p>Log in with a premium account to book a chef.</p>
+      <a class="btn btn-primary" href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  {% if recipes %}
+  <section aria-labelledby="recipes-heading">
+    <div class="section-head">
+      <h2 id="recipes-heading">Recipes by {{ chef.user.username }}</h2>
+    </div>
+    <div class="recipe-grid">
+      {% for recipe in recipes %}{% include "includes/recipe_card.html" %}{% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <p><a href="{% url 'chefs:list' %}">Back to chefs</a></p>
+</article>
+{% endblock %}
