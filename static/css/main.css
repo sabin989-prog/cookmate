@@ -156,3 +156,8 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 
 .apply-form { max-width: 560px; }
 .status-panel { max-width: 560px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+
+.chef-detail { max-width: 760px; }
+.chef-detail-head { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.chef-detail-head h1 { margin-bottom: .25rem; }
+.booking-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin: 1.5rem 0; }

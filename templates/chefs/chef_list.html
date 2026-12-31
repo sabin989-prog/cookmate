@@ -23,8 +23,7 @@
         {% if chef.experience_years %}<dt>Experience</dt><dd>{{ chef.experience_years }} year{{ chef.experience_years|pluralize }}</dd>{% endif %}
       </dl>
       <p>{{ chef.bio|truncatechars:140 }}</p>
-      {% url 'chefs:detail' chef.pk as detail_url %}
-      {% if detail_url %}<a class="btn btn-secondary btn-sm" href="{{ detail_url }}">View profile</a>{% endif %}
+      <a class="btn btn-secondary btn-sm" href="{% url 'chefs:detail' chef.pk %}">View profile</a>
     </article>
     {% endfor %}
   </div>
