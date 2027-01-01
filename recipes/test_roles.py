@@ -333,6 +333,30 @@ class WatchingVideoTests(RolesBase):
         self.assertContains(self.detail("chef", recipe), "Video is blurry")  # the author sees why
 
 
+    def test_a_rejected_video_recipe_can_be_resubmitted_and_approved_again(self):
+        recipe = attach_video(make_recipe(self.users["premium"], "Resubmit Video", STATUS_PENDING))
+        RecipeIngredient.objects.create(recipe=recipe, name="Rice", quantity="1 cup")  # the edit form needs one of each
+        RecipeStep.objects.create(recipe=recipe, step_number=1, instruction="Cook it")
+        video_name = recipe.video.name
+        changelist = reverse("admin:recipes_recipe_changelist")
+        admin = self.client_for("admin")
+
+        admin.post(changelist, {"action": "reject_recipes", "_selected_action": [recipe.pk],
+                                "apply": "1", "reason": "Too dark"}, follow=True)
+        recipe.refresh_from_db()
+        self.assertEqual(recipe.status, STATUS_REJECTED)
+        self.assertTrue(os.path.exists(recipe.video.path))  # rejecting never deletes the file
+
+        self.client_for("premium").post(
+            reverse("recipes:edit", args=[recipe.slug]), build_edit_payload(recipe, title="Brighter video"))
+        recipe.refresh_from_db()
+        self.assertEqual((recipe.status, recipe.rejection_reason), (STATUS_PENDING, ""))
+        self.assertEqual(recipe.video.name, video_name)  # the video survives the resubmission
+
+        admin.post(changelist, {"action": "approve_recipes", "_selected_action": [recipe.pk]}, follow=True)
+        self.assertContains(self.detail("visitor", recipe), "<video")
+
+
 class RealRoleHelperTests(RolesBase):
     """Only run when Member 1's helpers are real; skipped (with a reason) while they are stubs."""
 
@@ -372,3 +396,45 @@ class RealRoleHelperTests(RolesBase):
         self.assertFalse(permissions.is_premium(visitor))
         self.assertFalse(permissions.is_chef(visitor))
         self.assertFalse(permissions.can_upload_video(visitor))
+
+
+class RoleChangeTests(RolesBase):
+    """What happens when a user's role changes. Real helpers only (skipped while they are stubs)."""
+
+    def setUp(self):
+        super().setUp()
+        self.require_real()
+        self.Subscription = apps.get_model("payments", "Subscription")
+        self.ChefProfile = apps.get_model("chefs", "ChefProfile")
+
+    def upload(self, role, title):
+        return self.client_for(role).post(reverse("recipes:create"), create_payload(title=title, video=make_video()))
+
+    def test_upload_stops_when_premium_expires_but_the_existing_video_stays(self):
+        self.assertEqual(self.upload("premium", "Before expiry").status_code, 302)
+        recipe = Recipe.objects.get(title="Before expiry")
+        Recipe.objects.filter(pk=recipe.pk).update(status=STATUS_APPROVED)
+
+        self.Subscription.objects.filter(user=self.users["premium"]).update(
+            expires_at=timezone.now() - timedelta(days=1), status="expired")
+
+        response = self.upload("premium", "After expiry")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Recipe.objects.filter(title="After expiry").exists())
+        page = self.client_for("visitor").get(reverse("recipes:detail", args=[recipe.slug]))
+        self.assertContains(page, "<video")
+
+    def test_renewing_premium_restores_video_upload(self):
+        self.assertEqual(self.upload("expired", "While expired").status_code, 200)
+        now = timezone.now()
+        self.Subscription.objects.filter(user=self.users["expired"]).update(
+            starts_at=now, expires_at=now + timedelta(days=25), status="active")
+        self.assertEqual(self.upload("expired", "After renewal").status_code, 302)
+        self.assertTrue(Recipe.objects.get(title="After renewal").video)
+
+    def test_a_chef_loses_video_rights_when_the_profile_is_no_longer_approved(self):
+        profile = self.ChefProfile.objects.get(user=self.users["chef"])
+        self.ChefProfile.objects.filter(pk=profile.pk).update(status="rejected")
+        self.assertEqual(self.upload("chef", "Chef while rejected").status_code, 200)
+        self.ChefProfile.objects.filter(pk=profile.pk).update(status="approved")
+        self.assertEqual(self.upload("chef", "Chef approved again").status_code, 302)
