@@ -40,3 +40,19 @@ class StaticPagesTests(TestCase):
         response = self.client.get(reverse("chefs:list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No chefs yet")
+
+class UpgradePageTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("payer", password="pass12345")
+        self.url = reverse("payments:upgrade")
+
+    def test_visitor_sees_login_link(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Log in to upgrade")
+
+    def test_logged_in_user_sees_pay_form(self):
+        self.client.force_login(self.user)
+        response = self.client.get(self.url)
+        self.assertContains(response, 'method="post"')
+        self.assertContains(response, "Pay with eSewa")
