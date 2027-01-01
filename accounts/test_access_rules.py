@@ -111,11 +111,18 @@ class AccessRuleTests(TestCase):
             self.assertIn("/admin/login/", response["Location"])
         self.assertEqual(self.get(url, self.staff).status_code, 200)
 
-    # --- Week 3 gates --------------------------------------------------------------------------------
-    def test_nobody_is_premium_or_chef_until_week_3(self):
+    # --- roles ---------------------------------------------------------------------------------
+    def test_ordinary_users_are_neither_premium_nor_chef_and_cannot_upload_video(self):
         from .permissions import can_upload_video, is_chef, is_premium
 
-        for user in (self.owner, self.other, self.staff):
+        for user in (self.owner, self.other):
             self.assertFalse(is_premium(user))
             self.assertFalse(is_chef(user))
             self.assertFalse(can_upload_video(user))
+
+    def test_staff_may_upload_video_without_being_premium_or_chef(self):
+        from .permissions import can_upload_video, is_chef, is_premium
+
+        self.assertTrue(can_upload_video(self.staff))
+        self.assertFalse(is_premium(self.staff))
+        self.assertFalse(is_chef(self.staff))

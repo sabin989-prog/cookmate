@@ -3,14 +3,37 @@
 {% block title %}Payment{% endblock %}
 
 {% block content %}
-<section class="plan-card">
+<section class="plan-card" aria-live="polite">
   {% if outcome == "success" %}
-    <h1>We received your return from eSewa</h1>
-    <p>Payment checking is still being switched on, so premium has not been activated yet.</p>
+    <h1>Thank you. You are premium now</h1>
+    <p class="alert alert-success">
+      Your payment was confirmed by eSewa.
+      {% if subscription %}Premium is active until <strong>{{ subscription.expires_at|date:"j F Y" }}</strong>.{% endif %}
+    </p>
+    <p>You can now upload recipe videos and request a chef.</p>
+    <p>
+      <a class="btn btn-primary" href="{% url 'recipes:create' %}">Share a recipe</a>
+      <a class="btn" href="{% url 'chefs:list' %}">Find a chef</a>
+    </p>
+
+  {% elif outcome == "pending" %}
+    <h1>Your payment is still being processed</h1>
+    <p class="alert alert-info">eSewa has not confirmed it yet. <strong>Please do not pay again.</strong> Wait a minute and reload this page.</p>
+
+  {% elif outcome == "unavailable" %}
+    <h1>We could not confirm your payment yet</h1>
+    <p class="alert alert-info">We could not reach eSewa just now. If you were charged, your payment is safe. <strong>Please do not pay again.</strong> Reload this page in a minute.</p>
+
+  {% elif outcome == "invalid" %}
+    <h1>We could not read this payment</h1>
+    <p>This link is not valid for your account. If you paid and are not premium, contact us and give your payment reference.</p>
+
   {% else %}
     <h1>The payment was not completed</h1>
-    <p>You can try again from the premium page.</p>
+    <p>No premium was added. You can try again from the premium page.</p>
   {% endif %}
-  <p><a class="btn btn-primary" href="{% url 'payments:upgrade' %}">Back to the premium page</a></p>
+
+  {% if payment %}<p class="help-text">Payment reference: {{ payment.transaction_uuid }}</p>{% endif %}
+  <p><a href="{% url 'payments:upgrade' %}">Back to the premium page</a></p>
 </section>
 {% endblock %}

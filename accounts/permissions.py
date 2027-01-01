@@ -22,6 +22,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect
+from django.utils import timezone
 
 __all__ = [
     "login_required",
@@ -45,23 +46,34 @@ PREMIUM_MESSAGE = "This feature is for premium members. Upgrade to continue."
 UPGRADE_URL_NAME = "payments:upgrade"
 
 
-# --- Role helpers (STUBS) ---------------------------------------------------
-# They return False until the real logic is added in Week 3 (premium payments
-# and chef approval). Always call these helpers; never hard-code role checks.
+# --- Role helpers ---------------------------------------------------------
+# The single place that decides who is premium, who is a chef and who may upload video.
+# Always call these helpers; never hard-code role checks. Each is one small database query,
+# asked afresh every time, so an expired subscription or a suspended chef is noticed at once.
 
 def is_premium(user):
-    """True when the user has an active premium subscription. (Stub: always False.)"""
-    return False
+    """True when the user has a premium subscription that has not expired yet."""
+    if not user.is_authenticated or user.pk is None:
+        return False
+    from payments.models import Subscription  # imported here because payments uses accounts too
+
+    return Subscription.objects.filter(user=user, expires_at__gt=timezone.now()).exists()
 
 
 def is_chef(user):
-    """True when the user has an approved ChefProfile. (Stub: always False.)"""
-    return False
+    """True only for an APPROVED chef. A pending or rejected application does not count."""
+    if not user.is_authenticated or user.pk is None:
+        return False
+    from chefs.models import ChefProfile
+
+    return ChefProfile.objects.filter(user=user, status=ChefProfile.Status.APPROVED).exists()
 
 
 def can_upload_video(user):
-    """Week 3 formula: is_premium(user) or is_chef(user) or user.is_staff. (Stub: always False.)"""
-    return False
+    """Staff, premium members and approved chefs may upload videos. Everyone else uploads pictures and text."""
+    if not user.is_authenticated:
+        return False
+    return bool(user.is_staff) or is_premium(user) or is_chef(user)
 
 
 # --- Ownership --------------------------------------------------------------

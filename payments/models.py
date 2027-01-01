@@ -2,7 +2,7 @@ import uuid
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import models
+from django.db import IntegrityError, models, transaction
 from django.utils import timezone
 
 
@@ -34,6 +34,14 @@ class Subscription(models.Model):
         """'active' or 'expired'. Worked out from the expiry date, so there is nothing to keep in sync."""
         return "active" if self.is_active else "expired"
 
+    @status.setter
+    def status(self, value):
+        """
+        Accepted and ignored. The decision log lists `status` as a field, so code such as
+        Subscription(status="active") must keep working, but the value is always worked out
+        from expires_at and so can never be out of date.
+        """
+
     @classmethod
     def grant(cls, user, days, now=None):
         """
@@ -44,16 +52,21 @@ class Subscription(models.Model):
         Call inside a transaction, and only once per successful payment.
         """
         now = now or timezone.now()
-        subscription = cls.objects.filter(user=user).first()
-        if subscription is None:
-            return cls.objects.create(user=user, starts_at=now, expires_at=now + timedelta(days=days))
-        if subscription.expires_at > now:
-            subscription.expires_at += timedelta(days=days)
-        else:
-            subscription.starts_at = now
-            subscription.expires_at = now + timedelta(days=days)
-        subscription.save(update_fields=["starts_at", "expires_at"])
-        return subscription
+        with transaction.atomic():
+            subscription = cls.objects.select_for_update().filter(user=user).first()
+            if subscription is None:
+                try:
+                    with transaction.atomic():
+                        return cls.objects.create(user=user, starts_at=now, expires_at=now + timedelta(days=days))
+                except IntegrityError:  # another request created it a moment ago: extend that one instead
+                    subscription = cls.objects.select_for_update().get(user=user)
+            if subscription.expires_at > now:
+                subscription.expires_at += timedelta(days=days)
+            else:
+                subscription.starts_at = now
+                subscription.expires_at = now + timedelta(days=days)
+            subscription.save(update_fields=["starts_at", "expires_at"])
+            return subscription
 
 
 class Payment(models.Model):

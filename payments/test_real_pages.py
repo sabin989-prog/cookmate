@@ -21,6 +21,17 @@ class RealTemplatePaymentPageTests(TestCase):
         self.client.force_login(User.objects.create_user("sita", "sita@example.com", "Str0ng-pass-123"))
         self.assertContains(self.client.get(reverse("payments:upgrade")), reverse("payments:start"))
 
-    def test_return_pages(self):
+    def test_return_pages_ask_visitors_to_log_in(self):
         for name in ("payments:esewa_success", "payments:esewa_failure"):
-            self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+            response = self.client.get(reverse(name))
+            self.assertEqual(response.status_code, 302, name)
+            self.assertTrue(response["Location"].startswith(reverse("accounts:login")), name)
+
+    def test_failure_page_for_a_logged_in_user_with_no_payment(self):
+        self.client.force_login(User.objects.create_user("sita", "sita@example.com", "Str0ng-pass-123"))
+        self.assertContains(self.client.get(reverse("payments:esewa_failure")), "not completed")
+
+    def test_success_page_with_unreadable_data(self):
+        self.client.force_login(User.objects.create_user("sita", "sita@example.com", "Str0ng-pass-123"))
+        response = self.client.get(reverse("payments:esewa_success"), {"data": "garbage"})
+        self.assertContains(response, "could not read this payment", status_code=400)

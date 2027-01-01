@@ -172,8 +172,10 @@ class ProfilePageTests(PageTestCase):
         self.assertEqual(self.client.get(reverse("accounts:profile")).status_code, 200)
 
 
-class RoleStubTests(SimpleTestCase):
-    def test_stubs_return_false(self):
+class RoleHelperBasicsTests(SimpleTestCase):
+    """The helpers never crash and never say yes for people who cannot have a role. Real data cases: test_roles.py."""
+
+    def test_visitors_and_unsaved_users_have_no_roles(self):
         for user in (AnonymousUser(), User(username="x")):
             self.assertFalse(is_premium(user))
             self.assertFalse(is_chef(user))

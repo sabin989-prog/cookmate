@@ -60,12 +60,11 @@ is_owner(request.user, recipe, "author")
 ```
 In templates use `user.is_authenticated`, `user.is_staff`, or values you pass from the view (`is_owner`, `is_premium`, `is_chef`).
 
-## Role helpers (stubs until Week 3)
+## Role helpers
 
-Until then `premium_required` sends everyone to the upgrade page and `chef_required` returns 403 for everyone.
 
-`is_premium(user)`, `is_chef(user)` and `can_upload_video(user)` always return `False` for now.
-Always call them. Never write your own premium or chef checks, so the real logic can be switched on in one place.
+`is_premium(user)` is true for an unexpired subscription, `is_chef(user)` for an APPROVED chef profile, and `can_upload_video(user)` for staff, premium members and approved chefs.
+Always call them. Never write your own premium or chef checks, so the rule lives in one place.
 
 ## Logging out
 

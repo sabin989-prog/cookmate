@@ -213,32 +213,3 @@ class UpgradePageTests(TestCase):
     def test_page_does_not_accept_post(self):
         self.client.force_login(self.user)
         self.assertEqual(self.client.post(self.url).status_code, 405)
-
-
-@override_settings(TEMPLATES=TEST_TEMPLATES, **SANDBOX)
-class ReturnPagePlaceholderTests(TestCase):
-    """Day 4 placeholders: coming back from eSewa must not change any data yet."""
-
-    def setUp(self):
-        self.user = User.objects.create_user("sita", "sita@example.com", PASSWORD)
-        self.client.force_login(self.user)
-        self.payment = Payment.objects.create(user=self.user, amount="150")
-
-    def test_pages_load(self):
-        self.assertContains(self.client.get(reverse("payments:esewa_success")), "We received your return")
-        self.assertContains(self.client.get(reverse("payments:esewa_failure")), "was not completed")
-
-    def test_a_forged_success_response_changes_nothing(self):
-        import base64, json
-
-        forged = base64.b64encode(
-            json.dumps({"status": "COMPLETE", "transaction_uuid": self.payment.transaction_uuid, "total_amount": "150"}).encode()
-        ).decode()
-        self.client.get(reverse("payments:esewa_success"), {"data": forged})
-        self.payment.refresh_from_db()
-        self.assertEqual(self.payment.status, Payment.Status.PENDING)
-        self.assertFalse(Subscription.objects.exists())
-
-    def test_the_return_pages_do_not_accept_post(self):
-        for name in ("payments:esewa_success", "payments:esewa_failure"):
-            self.assertEqual(self.client.post(reverse(name)).status_code, 405)

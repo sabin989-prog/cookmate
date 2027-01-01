@@ -4,6 +4,9 @@ from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
+from chefs.models import ChefProfile
+from payments.models import Subscription
+
 from .permissions import PREMIUM_MESSAGE
 from .testing import TEST_TEMPLATES
 
@@ -60,8 +63,23 @@ class PremiumGateTests(TestCase):
             self.assertEqual(self.client.get("/premium/").status_code, 200)
         self.assertEqual(self.client.get("/premium/").status_code, 302)
 
-    def test_stub_means_nobody_is_premium_yet(self):
-        """Until Week 3 the real check is a stub, so everyone is sent to the upgrade page."""
+    def test_a_user_without_a_subscription_is_sent_to_the_upgrade_page(self):
+        self.client.force_login(self.user)
+        self.assertRedirects(self.client.get("/premium/"), reverse("payments:upgrade"), fetch_redirect_response=False)
+
+    def test_a_user_with_a_real_active_subscription_gets_in(self):
+        Subscription.grant(self.user, 30)
+        self.client.force_login(self.user)
+        for url in PREMIUM_URLS:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_an_expired_subscription_is_sent_to_the_upgrade_page(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        Subscription.objects.create(
+            user=self.user, starts_at=timezone.now() - timedelta(days=60), expires_at=timezone.now() - timedelta(days=30)
+        )
         self.client.force_login(self.user)
         self.assertEqual(self.client.get("/premium/").status_code, 302)
 
@@ -100,6 +118,24 @@ class ChefGateTests(TestCase):
         with mock.patch("accounts.permissions.is_chef", return_value=True):
             self.assertEqual(self.client.get("/premium/").status_code, 302)
 
-    def test_stub_means_nobody_is_a_chef_yet(self):
+    def test_a_user_without_a_chef_profile_gets_403(self):
         self.client.force_login(self.user)
         self.assertEqual(self.client.get("/chef/").status_code, 403)
+
+    def test_an_approved_chef_profile_gets_in(self):
+        self.make_chef(ChefProfile.Status.APPROVED)
+        self.client.force_login(self.user)
+        for url in CHEF_URLS:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_pending_and_rejected_chef_applications_do_not_count(self):
+        self.client.force_login(self.user)
+        for status in (ChefProfile.Status.PENDING, ChefProfile.Status.REJECTED):
+            ChefProfile.objects.filter(user=self.user).delete()
+            self.make_chef(status)
+            self.assertEqual(self.client.get("/chef/").status_code, 403, status)
+
+    def make_chef(self, status):
+        return ChefProfile.objects.create(
+            user=self.user, bio="Cook", specialties="Newari", experience_years=3, service_area="Kathmandu", status=status
+        )

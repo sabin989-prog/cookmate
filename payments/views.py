@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_safe
 
-from . import esewa
+from . import esewa, services
 from .models import Payment
 
 logger = logging.getLogger(__name__)
@@ -76,14 +76,51 @@ def start_payment(request):
 
 
 # --- Where eSewa sends the customer back ------------------------------------------------------------
-# Day 4 placeholders. They change NOTHING: no payment is marked paid and no premium is given.
-# Day 5 replaces them with the real handlers (verify the signature, ask eSewa, then grant premium once).
+# Both pages are reached by a redirect (GET), so they must be safe to open again: settle_payment()
+# changes things at most once. Neither page trusts what the browser brings back; see services.py.
+
+def _result_page(request, outcome, payment=None, status=200):
+    context = {
+        "outcome": outcome,
+        "payment": payment,
+        "subscription": _active_subscription(request.user),
+    }
+    return render(request, "payments/payment_return.html", context, status=status)
+
 
 @require_safe
 def esewa_success(request):
-    return render(request, "payments/payment_return.html", {"outcome": "success"})
+    """eSewa sends the customer here after paying, with ?data=<signed response>."""
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())  # log in, then come straight back here
+
+    try:
+        payload = esewa.decode_callback(request.GET.get("data"))
+    except esewa.EsewaResponseError:
+        return _result_page(request, services.INVALID, status=400)
+
+    # Only the user who started this payment can settle it. Unknown and someone else's look the same.
+    payment = Payment.objects.filter(
+        transaction_uuid=str(payload.get("transaction_uuid", "")), user=request.user
+    ).first()
+    if payment is None:
+        return _result_page(request, services.INVALID, status=400)
+
+    settlement = services.settle_payment(payment, payload)
+    return _result_page(request, settlement.outcome, settlement.payment, status=400 if settlement.outcome == services.INVALID else 200)
 
 
 @require_safe
 def esewa_failure(request):
-    return render(request, "payments/payment_return.html", {"outcome": "failure"})
+    """
+    eSewa sends the customer here after a failed or still-pending payment. It does not tell us which
+    payment, so we take the customer's latest unfinished one and ask eSewa what really happened.
+    """
+    if not request.user.is_authenticated:
+        return redirect_to_login(request.get_full_path())
+
+    payment = Payment.objects.filter(user=request.user, status=Payment.Status.PENDING).order_by("-created_at", "-pk").first()
+    if payment is None:
+        return _result_page(request, services.FAILED)
+    settlement = services.settle_payment(payment)
+    return _result_page(request, settlement.outcome, settlement.payment)
