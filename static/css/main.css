@@ -161,3 +161,7 @@ main.container { padding-block: 2rem; min-height: 60vh; }
 .chef-detail-head { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; margin-bottom: 1rem; }
 .chef-detail-head h1 { margin-bottom: .25rem; }
 .booking-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin: 1.5rem 0; }
+
+.plan-compare { overflow-x: auto; }
+.compare-table th[scope="row"] { font-weight: 400; }
+.chef-card .btn { margin-top: .25rem; }
